@@ -4,6 +4,8 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  // 90 is for the vehicle renders, which show compression in their smooth paint
+  images: { qualities: [75, 90] },
   turbopack: {
     rules: {
       "*.css": {

@@ -1,8 +1,8 @@
 type LogoMarkProps = { size?: number; inverted?: boolean };
 
 export function LogoMark({ size = 32, inverted = false }: LogoMarkProps) {
-  const tile = inverted ? "#141414" : "#FFC20E";
-  const route = inverted ? "#FFC20E" : "#141414";
+  const tile = inverted ? "var(--color-lagoon)" : "var(--color-coral)";
+  const route = inverted ? "var(--color-coral)" : "var(--color-lagoon)";
 
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">

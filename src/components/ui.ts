@@ -1,26 +1,27 @@
 /** Shared class strings so buttons, headings and layout stay consistent. */
 
-export const container = "mx-auto max-w-[1288px] px-6";
+export const container = "mx-auto max-w-[1328px] px-6";
 
 export const buttonBase =
-  "inline-block rounded-xl border-2 font-bold no-underline transition-colors duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98]";
+  "inline-flex items-center justify-center gap-2 rounded-[10px] border font-semibold no-underline transition-[color,background-color,border-color,transform] duration-150 ease-route active:scale-[0.98]";
 
 export const buttonVariants = {
-  yellow: "border-ink bg-yellow text-ink hover:bg-yellow-hover",
-  ink: "border-ink bg-ink text-white hover:bg-ink-hover",
-  white: "border-ink bg-white text-ink hover:bg-kerb",
+  coral: "border-coral bg-coral text-ink hover:border-coral-hover hover:bg-coral-hover",
+  ink: "border-ink bg-ink text-on-dark hover:bg-lagoon-raised",
+  /** Secondary action on light surfaces. */
+  ghost: "border-ink/25 bg-transparent text-ink hover:border-ink/50",
+  /** Secondary action on lagoon surfaces. */
+  ghostDark: "border-on-dark/30 bg-transparent text-on-dark hover:border-on-dark/60",
 };
 
-export const heading =
-  "font-display text-[clamp(36px,4vw,52px)] font-extrabold leading-[1.02] tracking-[-0.02em]";
+export const heading = "font-display text-[clamp(34px,3.9vw,52px)] font-medium leading-[1.04] tracking-[-0.02em] text-balance";
 
-export const heroHeading =
-  "font-display text-[clamp(44px,5.6vw,76px)] font-extrabold leading-[0.98] tracking-[-0.03em]";
+export const heroHeading = "font-display text-[clamp(40px,5.2vw,72px)] font-medium leading-[1.02] tracking-[-0.03em] text-balance";
 
-export const segmentGroup = "flex gap-1 rounded-[14px] border-2 border-ink p-1";
+export const lede = "text-lg leading-relaxed";
+
+export const segmentGroup = "flex gap-1 rounded-[14px] border border-line bg-foam p-1 text-ink";
 
 export function segment(active: boolean) {
-  return `rounded-[9px] font-bold transition-colors duration-150 ${
-    active ? "bg-ink text-white" : "bg-transparent text-ink"
-  }`;
+  return `rounded-[10px] font-medium transition-colors duration-150 ${active ? "bg-lagoon text-on-dark" : "bg-transparent text-ink hover:bg-mist-deep"}`;
 }

@@ -5,17 +5,17 @@ import { container } from "./ui";
 
 export function SiteFooter() {
   return (
-    <footer className="on-dark bg-ink text-white">
+    <footer className="on-dark bg-lagoon-deep text-on-dark">
       <div className={`${container} flex flex-wrap items-center justify-between gap-4 py-8 text-[15px]`}>
-        <span className="flex items-center gap-2.5">
-          <LogoMark />
-          <span className="font-display text-xl font-extrabold">WrapRoute</span>
+        <span className="flex items-center gap-2">
+          <LogoMark size={28} />
+          <span className="font-display text-xl font-semibold">WrapRoute</span>
         </span>
-        <span className="flex gap-5">
-          <Link href="/" className="underline">For brands</Link>
-          <Link href="/drivers" className="underline">For drivers</Link>
+        <span className="flex gap-6 text-on-dark-secondary">
+          <Link href="/" className="hover:text-on-dark">For brands</Link>
+          <Link href="/drivers" className="hover:text-on-dark">For drivers</Link>
         </span>
-        <span className="text-fog">{site.location}</span>
+        <span className="text-on-dark-muted">{site.location}</span>
       </div>
     </footer>
   );

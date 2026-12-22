@@ -19,4 +19,5 @@ npm run dev
 
 - Set `CONTACT_WEBHOOK_URL` (see `.env.example`). Without it the contact form reports a failure in production.
 - Replace the email and phone placeholders in `src/lib/site.ts`.
-- Colours and fonts are theme tokens in `src/app/globals.css`.
+- Colours (lagoon, mist, coral) and fonts are theme tokens in `src/app/globals.css`.
+- Smooth scrolling uses Lenis and is off when the visitor prefers reduced motion.

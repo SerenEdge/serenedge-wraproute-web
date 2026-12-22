@@ -6,9 +6,8 @@ export const site = {
 };
 
 export const vehicleTypes = [
-  "Three-wheeler",
-  "EV three-wheeler",
-  "Rosa or mini bus",
-  "Route bus",
-  "Hire car or van",
+  "Tuk-tuk",
+  "Bus",
+  "Van",
+  "Car",
 ] as const;

@@ -1,15 +1,33 @@
 @import "tailwindcss";
 
 @theme {
-  --color-yellow: #ffc20e;
-  --color-yellow-hover: #ffd24d;
-  --color-ink: #141414;
-  --color-ink-hover: #2e2e2b;
-  --color-ink-raised: #2a2a27;
-  --color-kerb: #f3f3f0;
-  --color-asphalt: #4a4a46;
-  --color-mist: #d6d6d0;
-  --color-fog: #bdbdb7;
+  /* Lagoon: dark surfaces */
+  --color-lagoon: #0e3b36;
+  --color-lagoon-deep: #0a2b27;
+  --color-lagoon-raised: #16504a;
+  /* Mist: light surfaces. --color-white is the raised surface, never pure white. */
+  --color-mist: #eef3f0;
+  --color-mist-deep: #dfe8e3;
+  --color-foam: #f8fbf9;
+  --color-white: #f8fbf9;
+  --color-black: #10231f;
+  /* Coral: the one accent. Carries ink text; coral-text is for coral words on light. */
+  --color-coral: #f26a4b;
+  --color-coral-hover: #f57f64;
+  --color-coral-text: #ae3a20;
+  /* Text on light */
+  --color-ink: #10231f;
+  --color-secondary: #3f5650;
+  --color-muted: #566d66;
+  /* Text on lagoon */
+  --color-on-dark: #eef3f0;
+  --color-on-dark-secondary: #bfd3cc;
+  --color-on-dark-muted: #93b0a8;
+  /* Hairlines */
+  --color-line: rgb(16 35 31 / 0.12);
+  --color-line-dark: rgb(238 243 240 / 0.14);
+
+  --ease-route: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @theme inline {
@@ -17,26 +35,84 @@
   --font-display: var(--font-bricolage), sans-serif;
 }
 
+:root {
+  --nav-height: 64px;
+}
+
+html {
+  scroll-padding-top: var(--nav-height);
+}
+
 @layer base {
   body {
-    background: #ffffff;
+    background: var(--color-mist);
     color: var(--color-ink);
-    font-weight: 500;
+    font-weight: 400;
     line-height: normal;
     font-variant-numeric: tabular-nums;
   }
 
   :focus-visible {
-    outline: 3px solid var(--color-ink);
+    outline: 2px solid var(--color-ink);
     outline-offset: 2px;
   }
 
-  /* A black outline disappears on black sections. */
   .on-dark :focus-visible {
-    outline-color: var(--color-yellow);
+    outline-color: var(--color-coral);
+  }
+
+  /* Sections receive focus after an anchor jump; they need no ring. */
+  [data-section]:focus {
+    outline: none;
   }
 
   button:not(:disabled) {
     cursor: pointer;
+  }
+}
+
+/* Entrance. Content is visible by default; script only hides what is still off screen. */
+[data-reveal="hidden"] {
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+[data-reveal="shown"] {
+  transition:
+    opacity 0.5s var(--ease-route),
+    transform 0.5s var(--ease-route);
+}
+
+/* Lets a scene's floor shadow fade away instead of stopping at the canvas edge. */
+@utility fade-floor {
+  mask-image: linear-gradient(to bottom, black 86%, transparent), linear-gradient(to right, transparent, black 14%, black 86%, transparent);
+  mask-composite: intersect;
+}
+
+/* Desktop windows tall enough to hold a pinned section. */
+@custom-variant pinned (@media (min-width: 1024px) and (min-height: 680px));
+
+/* The part of a phone screen being explained. */
+[data-spot] {
+  outline: 3px solid transparent;
+  outline-offset: 4px;
+  transition: outline-color 0.2s var(--ease-route);
+}
+
+[data-spot][data-lit] {
+  border-radius: 12px;
+  outline-color: var(--color-coral);
+}
+
+/* A day's route drawing itself when that day is chosen. */
+@media (prefers-reduced-motion: no-preference) {
+  .route-draw {
+    animation: route-draw 0.9s var(--ease-route);
+  }
+}
+
+@keyframes route-draw {
+  from {
+    stroke-dashoffset: 1;
   }
 }

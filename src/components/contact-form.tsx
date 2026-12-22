@@ -1,119 +1,197 @@
 "use client";
 
-import { startTransition, useActionState, useState, type FormEvent, type ReactNode } from "react";
+import {
+  startTransition,
+  useActionState,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 import { sendEnquiry } from "@/app/actions";
 import { driverVehicleOptions, type ContactState } from "@/lib/contact";
-import { buttonBase, buttonVariants, segment, segmentGroup } from "./ui";
+import { buttonBase, buttonVariants } from "./ui";
 
 export type Audience = "brand" | "driver";
 
-const control = "rounded-xl border-2 border-ink bg-white text-[17px] font-medium text-ink aria-invalid:border-red-700";
-const input = `${control} min-h-[52px] px-3.5`;
-const row = "flex flex-wrap gap-4";
+const control = "rounded-[10px] border border-ink/25 bg-foam text-base text-ink aria-invalid:border-red-700";
+const input = `${control} h-12 w-full px-3.5`;
+const row = "grid gap-4 sm:grid-cols-2";
 
 function Field({ label, error, children }: { label: string; error?: string; children: ReactNode }) {
   return (
-    <label className="flex flex-[1_1_220px] flex-col gap-1.5 text-[15px] font-semibold">
+    <label className="flex flex-col gap-1.5 text-sm font-semibold">
       {label}
       {children}
-      {error && <span className="text-sm text-red-700">{error}</span>}
+      {error && <span className="font-medium text-red-700">{error}</span>}
     </label>
   );
 }
 
-const audiences: { key: Audience; label: string }[] = [
-  { key: "brand", label: "I'm a brand" },
-  { key: "driver", label: "I drive a vehicle" },
+const audiences: { key: Audience; label: string; detail: string }[] = [
+  { key: "brand", label: "I'm a brand", detail: "I want to advertise on vehicles" },
+  { key: "driver", label: "I drive a vehicle", detail: "I want to carry a campaign" },
 ];
 
 const initial: ContactState = { status: "idle" };
 
+const subscribe = () => () => {};
+
 export function ContactForm({ defaultAudience }: { defaultAudience: Audience }) {
   const [audience, setAudience] = useState(defaultAudience);
+  const [sentAs, setSentAs] = useState(defaultAudience);
+  const [step, setStep] = useState<1 | 2>(1);
   const [state, formAction, pending] = useActionState(sendEnquiry, initial);
-  const errors = state.errors ?? {};
+  // False on the server: without script both steps stay visible and the form still posts.
+  const ready = useSyncExternalStore(subscribe, () => true, () => false);
+  const form = useRef<HTMLFormElement>(null);
+  const moved = useRef(false);
+
+  // A result only belongs to the audience that sent it.
+  const current = sentAs === audience;
+  const errors = (current && state.errors) || {};
+
+  function goTo(next: 1 | 2) {
+    moved.current = true;
+    setStep(next);
+  }
+
+  useEffect(() => {
+    if (!moved.current) return;
+    const selector =
+      step === 1 ? "input[type=radio]:checked" : "fieldset:not([hidden]) :is(input, select, textarea)";
+    form.current?.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true });
+  }, [step]);
+
+  useEffect(() => {
+    form.current?.querySelector<HTMLElement>("fieldset:not([hidden]) [aria-invalid]")?.focus();
+  }, [state]);
 
   // Submitting by hand stops React from clearing the fields when validation fails.
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (step === 1) return goTo(2);
     const data = new FormData(event.currentTarget);
+    setSentAs(audience);
     startTransition(() => formAction(data));
   }
 
   const invalid = (name: string) => ({ name, "aria-invalid": name in errors || undefined });
+  const hiddenStep = (n: 1 | 2) => ready && step !== n;
+  const hiddenFor = (key: Audience) => hiddenStep(2) || (ready && audience !== key);
 
   return (
-    <form action={formAction} onSubmit={onSubmit} noValidate className="flex min-w-0 flex-[1.6_1_520px] flex-col gap-5 rounded-3xl border-2 border-ink bg-white p-8">
-      <input type="hidden" name="audience" value={audience} />
-      <div role="group" aria-label="I am" className={`${segmentGroup} self-start`}>
-        {audiences.map((item) => (
-          <button key={item.key} type="button" aria-pressed={item.key === audience} onClick={() => setAudience(item.key)} className={`${segment(item.key === audience)} min-h-11 px-[18px] text-base`}>
-            {item.label}
-          </button>
-        ))}
-      </div>
-
-      {audience === "brand" ? (
-        <>
-          <div className={row}>
-            <Field label="Company" error={errors.company}>
-              <input type="text" autoComplete="organization" className={input} {...invalid("company")} />
-            </Field>
-            <Field label="Your name" error={errors.name}>
-              <input type="text" autoComplete="name" className={input} {...invalid("name")} />
-            </Field>
-          </div>
-          <div className={row}>
-            <Field label="Work email" error={errors.email}>
-              <input type="email" autoComplete="email" className={input} {...invalid("email")} />
-            </Field>
-            <Field label="Phone" error={errors.phone}>
-              <input type="tel" autoComplete="tel" className={input} {...invalid("phone")} />
-            </Field>
-          </div>
-          <div className={row}>
-            <Field label="What are you promoting, and where" error={errors.brief}>
-              <textarea rows={4} maxLength={2000} className={`${control} resize-y px-3.5 py-3`} {...invalid("brief")} />
-            </Field>
-          </div>
-        </>
-      ) : (
-        <>
-          <div className={row}>
-            <Field label="Your name" error={errors["driver-name"]}>
-              <input type="text" autoComplete="name" className={input} {...invalid("driver-name")} />
-            </Field>
-            <Field label="Phone" error={errors["driver-phone"]}>
-              <input type="tel" autoComplete="tel" className={input} {...invalid("driver-phone")} />
-            </Field>
-          </div>
-          <div className={row}>
-            <Field label="Vehicle" error={errors.vehicle}>
-              <select className={input} {...invalid("vehicle")}>
-                {driverVehicleOptions.map((option) => (
-                  <option key={option}>{option}</option>
-                ))}
-              </select>
-            </Field>
-            <Field label="Where you usually drive" error={errors.area}>
-              <input type="text" placeholder="Colombo, Kandy, Galle" className={input} {...invalid("area")} />
-            </Field>
-          </div>
-          <div className="flex flex-col gap-1">
-            <label className="flex min-h-11 items-center gap-3 text-base font-semibold">
-              <input type="checkbox" className="size-[22px] accent-ink" {...invalid("consent")} />
-              WrapRoute can call me about campaigns
-            </label>
-            {errors.consent && <span className="text-sm font-semibold text-red-700">Tick this so we can call you back</span>}
-          </div>
-        </>
+    <form ref={form} action={formAction} onSubmit={onSubmit} noValidate className="flex min-w-0 flex-col justify-center gap-5 p-6 md:p-10">
+      {ready && (
+        <div className="flex items-center gap-3 text-sm font-semibold text-secondary">
+          <span aria-live="polite">Step {step} of 2</span>
+          <span aria-hidden="true" className="flex flex-1 gap-1">
+            <span className="h-1 flex-1 rounded-full bg-coral" />
+            <span className={`h-1 flex-1 rounded-full transition-colors duration-150 ${step === 2 ? "bg-coral" : "bg-mist-deep"}`} />
+          </span>
+        </div>
       )}
 
-      <button type="submit" disabled={pending} className={`${buttonBase} ${buttonVariants.ink} min-h-14 self-start px-7 text-lg disabled:opacity-60`}>
-        {pending ? "Sending…" : audience === "brand" ? "Send to our team" : "Register my vehicle"}
-      </button>
-      <p role="status" className={`text-base font-semibold ${state.status === "error" ? "text-red-700" : "text-ink"}`}>
-        {state.message}
+      <fieldset hidden={hiddenStep(1)} className="flex flex-col gap-3">
+        <legend className="mb-3 font-display text-2xl font-semibold">Which one are you?</legend>
+        {audiences.map((item) => (
+          <label
+            key={item.key}
+            className="flex cursor-pointer items-center gap-4 rounded-[14px] border border-line p-5 transition-colors duration-150 hover:border-ink/40 has-checked:border-lagoon has-checked:bg-mist"
+          >
+            <input
+              type="radio"
+              name="audience"
+              value={item.key}
+              checked={audience === item.key}
+              onChange={() => setAudience(item.key)}
+              className="size-5 accent-lagoon"
+            />
+            <span className="flex flex-col gap-0.5">
+              <span className="text-lg font-semibold">{item.label}</span>
+              <span className="text-sm text-secondary">{item.detail}</span>
+            </span>
+          </label>
+        ))}
+      </fieldset>
+
+      <fieldset hidden={hiddenFor("brand")} className="flex flex-col gap-4">
+        <legend className="sr-only">Your campaign</legend>
+        <div className={row}>
+          <Field label="Company" error={errors.company}>
+            <input type="text" autoComplete="organization" className={input} {...invalid("company")} />
+          </Field>
+          <Field label="Your name" error={errors.name}>
+            <input type="text" autoComplete="name" className={input} {...invalid("name")} />
+          </Field>
+        </div>
+        <div className={row}>
+          <Field label="Work email" error={errors.email}>
+            <input type="email" autoComplete="email" className={input} {...invalid("email")} />
+          </Field>
+          <Field label="Phone" error={errors.phone}>
+            <input type="tel" autoComplete="tel" className={input} {...invalid("phone")} />
+          </Field>
+        </div>
+        <Field label="What are you promoting, and where" error={errors.brief}>
+          <textarea rows={3} maxLength={2000} data-lenis-prevent className={`${control} w-full resize-y px-3.5 py-3`} {...invalid("brief")} />
+        </Field>
+      </fieldset>
+
+      <fieldset hidden={hiddenFor("driver")} className="flex flex-col gap-4">
+        <legend className="sr-only">Your vehicle</legend>
+        <div className={row}>
+          <Field label="Your name" error={errors["driver-name"]}>
+            <input type="text" autoComplete="name" className={input} {...invalid("driver-name")} />
+          </Field>
+          <Field label="Phone" error={errors["driver-phone"]}>
+            <input type="tel" autoComplete="tel" className={input} {...invalid("driver-phone")} />
+          </Field>
+        </div>
+        <div className={row}>
+          <Field label="Vehicle" error={errors.vehicle}>
+            <select className={input} {...invalid("vehicle")}>
+              {driverVehicleOptions.map((option) => (
+                <option key={option}>{option}</option>
+              ))}
+            </select>
+          </Field>
+          <Field label="Where you usually drive" error={errors.area}>
+            <input type="text" placeholder="Colombo, Kandy, Galle" className={input} {...invalid("area")} />
+          </Field>
+        </div>
+        <div className="flex flex-col gap-1">
+          <label className="flex min-h-11 items-center gap-3 font-semibold">
+            <input type="checkbox" className="size-5 accent-lagoon" {...invalid("consent")} />
+            WrapRoute can call me about campaigns
+          </label>
+          {errors.consent && <span className="text-sm font-medium text-red-700">Tick this so we can call you back</span>}
+        </div>
+      </fieldset>
+
+      {/* Separate keys so the Continue button is never reused as the submit button mid-click. */}
+      <div className="flex flex-wrap gap-3">
+        {hiddenStep(2) ? (
+          <button key="next" type="button" onClick={() => goTo(2)} className={`${buttonBase} ${buttonVariants.ink} h-12 px-8`}>
+            Continue
+          </button>
+        ) : (
+          <>
+            <button key="send" type="submit" disabled={pending} className={`${buttonBase} ${buttonVariants.coral} h-12 px-6 disabled:opacity-60`}>
+              {pending ? "Sending…" : audience === "brand" ? "Send to our team" : ready ? "Register my vehicle" : "Send"}
+            </button>
+            {ready && (
+              <button key="back" type="button" disabled={pending} onClick={() => goTo(1)} className={`${buttonBase} ${buttonVariants.ghost} h-12 px-6`}>
+                Back
+              </button>
+            )}
+          </>
+        )}
+      </div>
+      <p role="status" className={`font-semibold empty:-mt-5 ${state.status === "error" ? "text-red-700" : "text-ink"}`}>
+        {current && step === 2 ? state.message : ""}
       </p>
     </form>
   );

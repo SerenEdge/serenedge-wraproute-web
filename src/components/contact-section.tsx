@@ -1,22 +1,29 @@
+import Image from "next/image";
+import busWrap from "@/assets/bus-wrap.webp";
+import tukWrap from "@/assets/tuk-wrap.webp";
 import { site } from "@/lib/site";
 import { ContactForm, type Audience } from "./contact-form";
-import { container } from "./ui";
+import { Section } from "./section";
+import { heading, lede } from "./ui";
 
 export function ContactSection({ defaultAudience, intro }: { defaultAudience: Audience; intro: string }) {
+  const vehicle = defaultAudience === "brand" ? busWrap : tukWrap;
+
   return (
-    <section id="contact" className="border-t-2 border-ink bg-yellow">
-      <div className={`${container} flex flex-wrap gap-12 py-24`}>
-        <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-4">
-          <h2 className="font-display text-[clamp(40px,4.5vw,60px)] font-extrabold leading-none tracking-[-0.02em]">Talk to us</h2>
-          <p className="text-[19px] leading-normal">{intro}</p>
-          <p className="text-[17px] leading-normal">
-            {site.location}
-            <br />
-            {site.email} · {site.phone}
-          </p>
-        </div>
+    <Section id="contact" tone="lagoon" className="lg:min-h-[calc(100svh-var(--nav-height)-92px)]!" containerClassName="gap-8 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-12">
+      <div className="flex flex-col gap-4">
+        <h2 className={heading}>Talk to us</h2>
+        <p className={`${lede} max-w-[34ch] text-on-dark-secondary`}>{intro}</p>
+        <Image src={vehicle} quality={90} alt="" sizes="(min-width: 1024px) 600px, 1px" className="my-auto hidden w-full max-w-[600px] lg:block" />
+        <p className="leading-relaxed text-on-dark-secondary">
+          {site.location}
+          <br />
+          {site.email} · {site.phone}
+        </p>
+      </div>
+      <div className="w-full self-center overflow-hidden rounded-2xl bg-foam text-ink">
         <ContactForm defaultAudience={defaultAudience} />
       </div>
-    </section>
+    </Section>
   );
 }

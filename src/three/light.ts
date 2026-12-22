@@ -1,0 +1,64 @@
+import * as THREE from "three";
+import type { Lights } from "./refine";
+
+/** What the paint reflects: a pale sky, a darker ground and three long softboxes. */
+export function studioEnvironment(renderer: THREE.WebGLRenderer) {
+  const scene = new THREE.Scene();
+  const dome = new THREE.Mesh(
+    new THREE.SphereGeometry(20, 48, 32),
+    new THREE.ShaderMaterial({
+      side: THREE.BackSide,
+      vertexShader: "varying vec3 way; void main() { way = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+      fragmentShader: `varying vec3 way; void main() {
+        vec3 ground = vec3(0.16, 0.19, 0.18); vec3 horizon = vec3(0.5, 0.55, 0.55); vec3 sky = vec3(0.62, 0.72, 0.78);
+        float h = way.y;
+        vec3 c = h < 0.0 ? mix(horizon * 0.7, ground, smoothstep(0.0, -0.12, h)) : mix(horizon, sky, smoothstep(0.0, 0.7, h));
+        gl_FragColor = vec4(c, 1.0); }`,
+    }),
+  );
+  scene.add(dome);
+  const panel = (width: number, height: number, power: number, position: [number, number, number], tint = "#ffffff") => {
+    const box = new THREE.Mesh(new THREE.PlaneGeometry(width, height), new THREE.MeshBasicMaterial({ color: new THREE.Color(tint).multiplyScalar(power), side: THREE.DoubleSide }));
+    box.position.set(...position);
+    box.lookAt(0, 0, 0);
+    scene.add(box);
+  };
+  panel(9, 5, 5, [0, 12, 1]);
+  panel(12, 2.4, 6, [7, 6, 10], "#ffeedd");
+  panel(3, 9, 4, [-13, 4, 5], "#e8f6fa");
+  panel(12, 2, 3, [-4, 6, -12]);
+  const generator = new THREE.PMREMGenerator(renderer);
+  const result = generator.fromScene(scene, 0.01);
+  generator.dispose();
+  scene.traverse((object) => {
+    if (object instanceof THREE.Mesh) {
+      object.geometry.dispose();
+      object.material.dispose();
+    }
+  });
+  return result;
+}
+
+/** Warm low sun plus light from the open sky. Both cast shadows. */
+export function sun(scene: THREE.Scene, reach: number, intensity = 2.4): Lights {
+  const light = (color: string, power: number, size: number) => {
+    const item = new THREE.DirectionalLight(color, power);
+    item.castShadow = true;
+    item.shadow.mapSize.set(size, size);
+    item.shadow.bias = -0.0003;
+    item.shadow.normalBias = 0.012;
+    Object.assign(item.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 0.1, far: reach * 5 });
+    scene.add(item, item.target);
+    return item;
+  };
+  const key = light("#ffe6d2", intensity, 2048);
+  key.position.set(reach * 0.9, reach * 1.7, reach * 1.2);
+  key.shadow.radius = 4;
+  const sky = light("#e4f0f4", intensity * 0.62, 1024);
+  sky.position.set(-reach * 0.9, reach * 1.6, reach * 0.5);
+  sky.shadow.radius = 8;
+  sky.shadow.intensity = 0.3;
+  const lights = { key, sky, reach };
+  scene.userData.lights = lights;
+  return lights;
+}
