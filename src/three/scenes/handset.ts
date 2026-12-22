@@ -1,10 +1,10 @@
 import * as THREE from "three";
 import { CSS3DRenderer } from "three/addons/renderers/CSS3DRenderer.js";
-import { contactShadow, ease, fitDistance, palette, type Artwork } from "../kit";
+import { contactShadow, ease, fitDistance, palette, pause, type Artwork } from "../kit";
 import { sun } from "../light";
 import { buildPhone } from "../phone";
 import type { SceneFactory } from "../stage";
-import { buildVehicle, type Coverage, type Vehicle, type VehicleKind } from "../vehicles";
+import { buildVehicle, isPrepared, prepareVehicle, type Coverage, type Vehicle, type VehicleKind } from "../vehicles";
 
 /** A vehicle parked beside the phone. */
 export type Companion = {
@@ -27,10 +27,12 @@ export type HandsetState = {
 
 const REACH = 3.5;
 
-export const handset: SceneFactory<HandsetState> = ({ host, scene, camera, shoot, drag, reduced, invalidate }) => {
+export const handset: SceneFactory<HandsetState> = async ({ host, scene, camera, shoot, drag, reduced, invalidate }, { vehicle: companion }) => {
   camera.fov = 24;
   sun(scene, 7);
+  if (companion) await prepareVehicle(companion.kind);
   const phone = buildPhone();
+  await pause();
   const holder = new THREE.Group();
   const floorY = -phone.height / 2 - 0.02;
   const under = contactShadow(4.2, 2, 0.45);
@@ -66,6 +68,15 @@ export const handset: SceneFactory<HandsetState> = ({ host, scene, camera, shoot
 
   function parkVehicle(next: Companion, first: boolean) {
     let vehicle = made.get(next.kind);
+    if (!vehicle && !first && !isPrepared(next.kind)) {
+      // The vehicle on show stays until the new one is built
+      prepareVehicle(next.kind).then(() => {
+        if (state?.vehicle !== next) return;
+        parkVehicle(next, false);
+        invalidate();
+      });
+      return;
+    }
     if (!vehicle) {
       vehicle = buildVehicle(next.kind);
       vehicle.group.scale.setScalar(Math.min(1.32, 3.9 / vehicle.length));

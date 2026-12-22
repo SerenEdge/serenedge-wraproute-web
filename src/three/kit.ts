@@ -46,6 +46,9 @@ export function roundedRect(width: number, height: number, radius: number) {
 }
 
 /** A shape given thickness, centred on z, with soft edges that keep the outline size. */
+/** Lets the page breathe between two heavy steps. */
+export const pause = () => new Promise<void>((done) => setTimeout(done));
+
 export function slab(shape: THREE.Shape, depth: number, bevel = 0.02, curveSegments = 20) {
   const simple = lite();
   const geometry = new THREE.ExtrudeGeometry(shape, {

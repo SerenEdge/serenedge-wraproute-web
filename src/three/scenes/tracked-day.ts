@@ -1,10 +1,10 @@
 import * as THREE from "three";
 import { wraps } from "@/lib/campaign";
 import { buildCity, cityRoute, routeLine } from "../city";
-import { ease, onScreen, palette } from "../kit";
+import { ease, onScreen, palette, pause } from "../kit";
 import { sun } from "../light";
-import { pause, type SceneFactory } from "../stage";
-import { buildVehicle } from "../vehicles";
+import type { SceneFactory } from "../stage";
+import { buildVehicle, prepareVehicle } from "../vehicles";
 
 export type TrackedDayState = {
   /** Hours since midnight. */
@@ -25,6 +25,7 @@ export const trackedDay: SceneFactory<TrackedDayState> = async ({ scene, camera,
   const route = cityRoute();
   const trail = routeLine(route, 0.6);
   scene.add(trail.line);
+  await prepareVehicle("tuk");
   const tuk = buildVehicle("tuk");
   tuk.dress("full", wraps.red);
   scene.add(tuk.group);

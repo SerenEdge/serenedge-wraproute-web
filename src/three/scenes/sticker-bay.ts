@@ -3,7 +3,7 @@ import { wraps } from "@/lib/campaign";
 import { artwork, contactShadow, ease, finish, fitDistance, palette, roundedRect, type Artwork } from "../kit";
 import { sun } from "../light";
 import type { SceneFactory } from "../stage";
-import { buildVehicle, tentRear } from "../vehicles";
+import { buildVehicle, prepareVehicle, tentRear } from "../vehicles";
 
 /** 0 plain vehicle, 1 choosing vinyl, 2 fitted, 3 on the road. */
 export type StickerBayState = { step: number };
@@ -39,7 +39,7 @@ function sheet(art: Artwork) {
   };
 }
 
-export const stickerBay: SceneFactory<StickerBayState> = ({ scene, camera, drag, reduced }) => {
+export const stickerBay: SceneFactory<StickerBayState> = async ({ scene, camera, drag, reduced }) => {
   sun(scene, 7);
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ color: palette.cocoa, opacity: 0.36 }));
   floor.rotation.x = -Math.PI / 2;
@@ -47,6 +47,7 @@ export const stickerBay: SceneFactory<StickerBayState> = ({ scene, camera, drag,
   scene.add(floor);
 
   const table = new THREE.Group();
+  await prepareVehicle("tuk");
   const tuk = buildVehicle("tuk");
   tuk.dress("none", wraps.red);
   table.add(tuk.group, contactShadow(3.2, 2.3, 0.2));

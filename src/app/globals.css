@@ -146,6 +146,11 @@ html {
 }
 
 /* Heroes: a route drawn along the map with its vehicle at the tip, and the road that rolls while tracking is on */
+.route-dot {
+  offset-distance: 100%;
+  offset-rotate: 0deg;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .route-line {
     stroke-dasharray: 1;

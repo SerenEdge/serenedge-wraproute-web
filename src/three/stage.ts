@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { loadPrintFont } from "./kit";
+import { loadPrintFont, pause } from "./kit";
 import { studioEnvironment } from "./light";
 import { lite } from "./quality";
 import { Refiner, type Lights } from "./refine";
@@ -31,7 +31,7 @@ export type Controller<S> = {
   capture?: () => string | null;
 };
 
-export type SceneFactory<S> = (context: StageContext) => Controller<S> | Promise<Controller<S>>;
+export type SceneFactory<S> = (context: StageContext, state: S) => Controller<S> | Promise<Controller<S>>;
 
 export type StageHandle<S> = { controller: Controller<S>; apply: (state: S) => void; dispose: () => void };
 
@@ -43,7 +43,7 @@ let studio: Studio | null = null;
  * Every scene on the page is drawn by one renderer and copied to its own canvas. A renderer per
  * scene would compile the same shaders again for each, and that freezes the page.
  */
-function openStudio(): Studio {
+async function openStudio(): Promise<Studio> {
   if (studio) return studio;
   const simple = lite();
   const renderer = new THREE.WebGLRenderer({ antialias: simple, alpha: true });
@@ -57,7 +57,8 @@ function openStudio(): Studio {
   renderer.setSize(width, height, false);
   renderer.setScissorTest(true);
   const refiner = !simple && renderer.extensions.has("EXT_color_buffer_float") ? new Refiner(renderer, width, height) : null;
-  studio = { renderer, refiner, environment: studioEnvironment(renderer).texture };
+  await pause();
+  studio = { renderer, refiner, environment: (await studioEnvironment(renderer)).texture };
   renderer.domElement.addEventListener("webglcontextlost", () => (studio = null), { once: true });
   return studio;
 }
@@ -105,13 +106,10 @@ function shadowCasters(scene: THREE.Scene) {
   return group;
 }
 
-/** Lets the page breathe between two heavy steps. */
-export const pause = () => new Promise<void>((done) => setTimeout(done));
-
 /** One canvas that draws only while it is on screen and something has changed. */
 export async function createStage<S>(host: HTMLElement, factory: SceneFactory<S>, state: S, draggable: boolean, onLost: () => void): Promise<StageHandle<S>> {
   await loadPrintFont();
-  const { renderer, refiner, environment } = openStudio();
+  const { renderer, refiner, environment } = await openStudio();
   let ratio = sharpness();
   const canvas = document.createElement("canvas");
   canvas.className = "absolute inset-0 size-full";
@@ -165,7 +163,7 @@ export async function createStage<S>(host: HTMLElement, factory: SceneFactory<S>
 
   const context: StageContext = { host, scene, camera, shoot, drag: { x: 0, y: 0 }, reduced: () => motion.matches, invalidate };
   await pause();
-  const controller = await factory(context);
+  const controller = await factory(context, state);
 
   // Once nothing moves, build a finer picture in the background and fade to it.
   const SAMPLES = host.clientWidth < 700 ? 28 : 56;
@@ -245,14 +243,32 @@ export async function createStage<S>(host: HTMLElement, factory: SceneFactory<S>
   controller.apply(state, true);
   size();
   await pause();
-  // Shaders compile without holding up the page. They differ by where they draw to, so say so
-  renderer.setRenderTarget(refiner?.target ?? null);
-  const compiled = [renderer.compileAsync(scene, camera)];
-  renderer.setRenderTarget(elsewhere);
-  compiled.push(renderer.compileAsync(shadowCasters(scene), camera, scene));
-  renderer.setRenderTarget(null);
-  if (refiner) compiled.push(...refiner.compile());
-  await Promise.race([Promise.all(compiled), new Promise((done) => setTimeout(done, 15000))]);
+  await caughtUp(renderer);
+  // Shaders compile without holding up the page, one kind at a time so the graphics card can still
+  // show it. They differ by where they draw to, so say so
+  const compile = async (group: THREE.Object3D, target: THREE.WebGLRenderTarget | null) => {
+    const kinds = new Map<string, THREE.Mesh>();
+    group.traverse((object) => {
+      if (!(object instanceof THREE.Mesh)) return;
+      for (const material of [object.material].flat() as THREE.MeshPhysicalMaterial[]) {
+        const { type, side, transparent, alphaTest, clearcoat, map, roughnessMap } = material;
+        const kind = [type, side, transparent, alphaTest > 0, clearcoat > 0, !!map, !!roughnessMap, object.receiveShadow].join();
+        if (!kinds.has(kind)) kinds.set(kind, object);
+      }
+    });
+    for (const sample of [...kinds.values(), group]) {
+      renderer.setRenderTarget(target);
+      const ready = renderer.compileAsync(sample, camera, scene);
+      renderer.setRenderTarget(null);
+      await ready;
+    }
+  };
+  const compiled = async () => {
+    await compile(scene, refiner?.target ?? null);
+    await compile(shadowCasters(scene), elsewhere);
+    if (refiner) await Promise.all(refiner.compile());
+  };
+  await Promise.race([compiled(), new Promise((done) => setTimeout(done, 15000))]);
   // Send the painted pictures over a few at a time
   for (const texture of pictures(scene)) {
     renderer.initTexture(texture);

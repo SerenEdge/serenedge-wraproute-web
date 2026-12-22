@@ -17,13 +17,20 @@ export function BrandsHero() {
           {/* The map and its routes share one box. On wide screens it moves over with the page column. */}
           <div className="absolute inset-0 max-lg:inset-auto max-lg:-left-[560px] max-lg:-top-6 max-lg:aspect-[1600/870] max-lg:w-[1440px] md:max-lg:-left-[640px] md:max-lg:w-[1700px] flat:left-[8%] flat:top-0 flat:w-full lg:left-[max(1vw,50vw-640px)] lg:right-[min(-1vw,640px-50vw)]">
             <Image src={map} alt="" fill unoptimized loading="eager" fetchPriority="high" className="object-cover" />
-            <svg viewBox={`0 0 ${mapSize.width} ${mapSize.height}`} preserveAspectRatio="xMidYMid slice" role="img" aria-label="Street map of Colombo with the routes of three wrapped vehicles being drawn along its roads" className="absolute inset-0 size-full">
+            <svg viewBox={`0 0 ${mapSize.width} ${mapSize.height}`} preserveAspectRatio="xMidYMid slice" role="img" aria-label="Street map of Colombo with the routes of three vehicles carrying your ad being drawn along its roads" className="absolute inset-0 size-full">
               {routes.map(({ id, color, seconds, start, d }) => {
                 const pace = { animationDuration: `${seconds}s`, animationDelay: `${start}s` };
                 return (
                   <g key={id}>
                     <path d={d} pathLength={1} fill="none" stroke={color} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" className="route-line" style={pace} />
-                    <circle r="11" fill={color} className="route-dot" style={{ ...pace, offsetPath: `path("${d}")` }} />
+                    <g className="route-dot" style={{ ...pace, offsetPath: `path("${d}")` }}>
+                      {/* The map is drawn small on a sideways phone, so the label grows there to stay readable */}
+                      <g className="flat:scale-150">
+                        <circle r="8" fill={color} stroke="var(--color-paper)" strokeWidth="3" />
+                        <path d="M-29 -46H29A9 9 0 0 1 38 -37V-29A9 9 0 0 1 29 -20H8C4 -20 2.5 -15 0 -13.5C-2.5 -15 -4 -20 -8 -20H-29A9 9 0 0 1 -38 -29V-37A9 9 0 0 1 -29 -46Z" fill="var(--color-paper)" />
+                        <text y="-27.5" textAnchor="middle" className="fill-cocoa text-[16px] font-bold">Your Ad</text>
+                      </g>
+                    </g>
                   </g>
                 );
               })}

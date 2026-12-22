@@ -129,7 +129,8 @@ export class Skin {
         const canvas = document.createElement("canvas");
         canvas.width = Math.round((high - low) * density * scale);
         canvas.height = Math.round((top - bottom) * density * scale);
-        const ink = canvas.getContext("2d")!;
+        // Painted by the processor: the graphics card would hold up the page to draw so many at once
+        const ink = canvas.getContext("2d", { willReadFrequently: true })!;
         const k = density * scale;
         ink.setTransform(mirrored ? -k : k, 0, 0, -k, mirrored ? high * k : -low * k, top * k);
         const texture = new THREE.CanvasTexture(canvas);

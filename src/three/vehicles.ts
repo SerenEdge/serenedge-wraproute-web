@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { box, disc, loft, open, poly, Skin, type Pen, type Ring } from "./body";
-import { finish, fuse, mesh, rod, roundedRect, slab, type Artwork } from "./kit";
+import { finish, fuse, mesh, pause, rod, roundedRect, slab, type Artwork } from "./kit";
 import { lite } from "./quality";
 
 export type VehicleKind = "tuk" | "bus" | "van" | "car";
@@ -14,6 +14,9 @@ export type Vehicle = {
   height: number;
   dress: (coverage: Coverage, art: Artwork) => void;
 };
+
+/** A vehicle is built in steps, so the page can move between them. */
+type Building = Generator<void, Vehicle>;
 
 const WHITE = "#e3e8e6";
 const TUK_GREEN = "#17924f";
@@ -58,7 +61,7 @@ function wheel(radius: number, width: number, spokes = 0) {
 }
 
 /** Four wheels set just proud of the body. */
-function axles(group: THREE.Group, radius: number, half: number, at: number[], spokes: number) {
+function* axles(group: THREE.Group, radius: number, half: number, at: number[], spokes: number): Generator<void, THREE.Object3D[]> {
   const wheels: THREE.Object3D[] = [];
   for (const x of at) {
     for (const z of [-1, 1]) {
@@ -66,6 +69,7 @@ function axles(group: THREE.Group, radius: number, half: number, at: number[], s
       item.position.set(x, radius, z * (half - 0.07));
       wheels.push(item);
       group.add(well(x, radius, z * (half - 0.3), z * (half - 0.015)));
+      yield;
     }
   }
   group.add(...wheels);
@@ -108,7 +112,7 @@ function once(draw: (coverage: Coverage, art: Artwork) => void) {
 }
 
 /** Three-wheeler with a canvas tent, open sides, a wide front shell and twin headlamps. */
-function buildTuk(detail: number): Vehicle {
+function* buildTuk(detail: number): Building {
   const group = new THREE.Group();
   const body = new Skin({ x: [-1.3, 1.3], y: [0.3, 1.1], half: 0.68 }, 1100 * detail, 0.8);
   const shell = new Skin({ x: [0.4, 1.3], y: [0.3, 1.1], half: 0.68 }, 1100 * detail, 0.8);
@@ -125,6 +129,7 @@ function buildTuk(detail: number): Vehicle {
     loft([ring(0.94, -0.6, 0.94, -1.275, 0.655, 0.01, 0.16), ring(1.2, -0.6, 1.2, -1.26, 0.65, 0.01, 0.17), ring(1.56, -0.56, 1.56, -1.25, 0.64, 0.01, 0.18)], tent, { openFront: true, lining: "#1f1c1b" }),
     loft([ring(1.54, 0.9, 1.54, -1.25, 0.64, 0.14, 0.18), ring(1.63, 0.94, 1.63, -1.255, 0.645, 0.16, 0.19), ring(1.7, 0.88, 1.7, -1.19, 0.59, 0.24, 0.28), ring(1.75, 0.68, 1.76, -1.0, 0.4, 0.38, 0.38), ring(1.77, 0.4, 1.78, -0.7, 0.001, 0.001, 0.001)], tent, { roof: 2, lining: "#1f1c1b" }),
   );
+  yield;
   // Piped seams where the tent panels are stitched
   const piping = finish("#120f0e", { roughness: 0.8 });
   for (const z of [-1, 1]) {
@@ -132,6 +137,7 @@ function buildTuk(detail: number): Vehicle {
     group.add(rod([-1.08, 1.555, z * 0.647], [0.78, 1.555, z * 0.647], 0.01, piping));
   }
 
+  yield;
   // Windscreen: painted frame, rubber seal and clear glass
   const outer = roundedRect(1.22, 0.62, 0.12);
   outer.holes.push(roundedRect(1.08, 0.49, 0.09));
@@ -148,6 +154,7 @@ function buildTuk(detail: number): Vehicle {
   lean.rotation.z = 0.2;
   group.add(lean);
 
+  yield;
   // Black tubing, seats, floor and controls
   for (const z of [-0.6, 0.6]) {
     group.add(rod([-0.12, 0.9, z], [-0.1, 1.62, z], 0.026, dark));
@@ -156,16 +163,19 @@ function buildTuk(detail: number): Vehicle {
     group.add(mesh(slab(roundedRect(0.26, 0.05, 0.02), 0.02, 0.005), dark, [0.56, 0.9, z * 1.04]));
   }
   for (const y of [1.0, 1.24]) group.add(rod([-0.12, y, -0.6], [-0.12, y, 0.6], 0.02, dark));
+  yield;
   // A closed floor, engine box and wheel housings: no wheel or road shows from inside
   group.add(mesh(slab(roundedRect(1.24, 0.06, 0.02), 1.2, 0.015), dark, [0.14, 0.36, 0]), mesh(new THREE.BoxGeometry(0.78, 0.46, 0.92), dark, [-0.84, 0.52, 0]));
   group.add(mesh(slab(roundedRect(1.22, 0.42, 0.03), 0.04, 0.012), seat, [-0.46, 0.56, 0], [0, Math.PI / 2, 0]));
   group.add(mesh(new THREE.BoxGeometry(0.66, 0.03, 1.2), dark, [-0.78, 0.71, 0]));
   for (let i = -5; i < 6; i += 1) group.add(mesh(new THREE.BoxGeometry(0.86, 0.012, 0.022), finish("#151211", { roughness: 0.95 }), [0.02, 0.394, i * 0.1]));
   for (const z of [-1, 1]) group.add(well(-0.78, 0.25, z * 0.46, z * 0.6));
+  yield;
   group.add(mesh(slab(roundedRect(0.56, 0.16, 0.07), 1.2, 0.05), seat, [-0.72, 0.8, 0]), mesh(slab(roundedRect(0.16, 0.56, 0.07), 1.18, 0.05), seat, [-1.06, 1.08, 0], [0, 0, 0.12]));
   group.add(mesh(slab(roundedRect(0.4, 0.14, 0.06), 0.6, 0.05), seat, [0.14, 0.78, 0]), mesh(new THREE.BoxGeometry(0.3, 0.34, 0.5), dark, [0.14, 0.54, 0]));
   group.add(rod([0.72, 0.6, 0], [0.62, 1.08, 0], 0.026, dark), rod([0.61, 1.1, -0.3], [0.61, 1.1, 0.3], 0.02, dark));
 
+  yield;
   // Twin headlamps and amber indicators on the black mask
   for (const z of [-1, 1]) {
     const out: [number, number, number] = [0, z * -0.32, -Math.PI / 2];
@@ -177,6 +187,7 @@ function buildTuk(detail: number): Vehicle {
     group.add(mesh(slab(roundedRect(0.1, 0.23, 0.02), 0.04, 0.012), lens(RED), [-1.235, 0.7, z * 0.53], [0, -Math.PI / 2 + z * 0.28, 0]));
     group.add(mesh(slab(roundedRect(0.08, 0.07, 0.01), 0.045, 0.008), lens(), [-1.238, 0.7, z * 0.53], [0, -Math.PI / 2 + z * 0.28, 0]));
     group.add(mesh(new THREE.BoxGeometry(0.02, 0.2, 0.26), dark, [-1.05, 0.23, z * 0.6], [0, 0, -0.12]));
+    yield;
     // Rear mudguard
     const guard = new THREE.Shape();
     guard.absarc(0, 0, 0.35, 0.1, Math.PI - 0.1, false);
@@ -186,6 +197,7 @@ function buildTuk(detail: number): Vehicle {
   group.add(mesh(slab(roundedRect(1.2, 0.1, 0.04), 0.1, 0.03), painted, [-1.25, 0.4, 0], [0, -Math.PI / 2, 0]));
   group.add(mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.42, 20), dark, [-1.02, 0.27, 0], [Math.PI / 2, 0, 0]));
 
+  yield;
   // Front wheel, fork and painted mudguard
   const wheels = [wheel(0.25, 0.13), wheel(0.25, 0.14), wheel(0.25, 0.14)];
   wheels[0].position.set(1.04, 0.25, 0);
@@ -269,7 +281,7 @@ function wrapBody(pen: Pen, side: boolean, coverage: Coverage, art: Artwork, fla
 }
 
 /** Midi coach: tall glass, crowned roof, wide lamps either side of a slim grille. */
-function buildBus(detail: number): Vehicle {
+function* buildBus(detail: number): Building {
   const group = new THREE.Group();
   const skin = new Skin({ x: [-2.75, 2.75], y: [0.25, 2.12], half: 0.82 }, 720 * detail);
   const R = 0.33;
@@ -287,7 +299,9 @@ function buildBus(detail: number): Vehicle {
       ring(2.09, 1.2, 2.1, -1.8, 0.001, 0.001, 0.001),
     ], skin, { under: 1, roof: 6 }),
   );
-  const wheels = axles(group, R, 0.8, [1.72, -1.42], 0);
+  yield;
+  const wheels = yield* axles(group, R, 0.8, [1.72, -1.42], 0);
+  yield;
   const dark = finish(TRIM, { roughness: 0.55 });
   for (const z of [-1, 1]) {
     group.add(rod([2.36, 1.72, z * 0.72], [2.62, 1.62, z * 0.95], 0.016, dark), rod([2.62, 1.62, z * 0.95], [2.62, 1.3, z * 0.95], 0.016, dark));
@@ -348,7 +362,7 @@ function buildBus(detail: number): Vehicle {
 }
 
 /** High-roof van: short sloping nose, one dark band of side glass and a chrome grille. */
-function buildVan(detail: number): Vehicle {
+function* buildVan(detail: number): Building {
   const group = new THREE.Group();
   const skin = new Skin({ x: [-2.05, 2.05], y: [0.2, 1.92], half: 0.76 }, 900 * detail);
   const R = 0.29;
@@ -367,7 +381,9 @@ function buildVan(detail: number): Vehicle {
       ring(1.85, -0.3, 1.85, -1.2, 0.001, 0.001, 0.001),
     ], skin, { under: 1, roof: 7 }),
   );
-  const wheels = axles(group, R, 0.74, [1.3, -1.28], 7);
+  yield;
+  const wheels = yield* axles(group, R, 0.74, [1.3, -1.28], 7);
+  yield;
   const dark = finish(TRIM, { roughness: 0.5 });
   for (const z of [-1, 1]) {
     group.add(rod([1.3, 1.06, z * 0.71], [1.34, 1.08, z * 0.84], 0.022, dark));
@@ -423,7 +439,7 @@ function buildVan(detail: number): Vehicle {
 }
 
 /** Compact saloon: low bonnet, raked glass, separate boot. */
-function buildCar(detail: number): Vehicle {
+function* buildCar(detail: number): Building {
   const group = new THREE.Group();
   const skin = new Skin({ x: [-1.95, 1.95], y: [0.16, 1.38], half: 0.75 }, 950 * detail, 1);
   const R = 0.29;
@@ -443,7 +459,9 @@ function buildCar(detail: number): Vehicle {
       ring(1.33, -0.2, 1.33, -0.38, 0.001, 0.001, 0.001),
     ], skin, { under: 1, roof: 9 }),
   );
-  const wheels = axles(group, R, 0.735, [1.17, -1.14], 8);
+  yield;
+  const wheels = yield* axles(group, R, 0.735, [1.17, -1.14], 8);
+  yield;
   const painted = finish(WHITE, { roughness: 0.36, clearcoat: 1 });
   const dark = finish(TRIM, { roughness: 0.5 });
   for (const z of [-1, 1]) {
@@ -496,7 +514,7 @@ function buildCar(detail: number): Vehicle {
   return { group, wheels, length: 3.8, height: 1.33, dress };
 }
 
-const builders: Record<VehicleKind, (detail: number) => Vehicle> = { tuk: buildTuk, bus: buildBus, van: buildVan, car: buildCar };
+const builders: Record<VehicleKind, (detail: number) => Building> = { tuk: buildTuk, bus: buildBus, van: buildVan, car: buildCar };
 
 /** Shapes and painted wraps are made once and shared by every scene on the page. */
 type Outfit = { materials: Map<THREE.Material, THREE.Material>; wearers: number };
@@ -516,7 +534,7 @@ function tailor({ vehicle }: Pattern, coverage: Coverage, art: Artwork): Outfit 
     const canvas = document.createElement("canvas");
     canvas.width = source.width;
     canvas.height = source.height;
-    canvas.getContext("2d")!.drawImage(source, 0, 0);
+    canvas.getContext("2d", { willReadFrequently: true })!.drawImage(source, 0, 0);
     const copy = texture.clone();
     copy.source = new THREE.TextureSource(canvas);
     copy.needsUpdate = true;
@@ -535,8 +553,9 @@ function tailor({ vehicle }: Pattern, coverage: Coverage, art: Artwork): Outfit 
   return { materials, wearers: 0 };
 }
 
-function cutPattern(kind: VehicleKind, detail: number): Pattern {
-  const vehicle = builders[kind](detail);
+function* cutPattern(kind: VehicleKind, detail: number): Generator<void, Pattern> {
+  const vehicle = yield* builders[kind](detail);
+  yield;
   for (const wheel of vehicle.wheels) wheel.userData.wheel = true;
   // A vehicle has a hundred small parts; on the road they are a few draw calls
   fuse(vehicle.group, vehicle.wheels);
@@ -545,10 +564,32 @@ function cutPattern(kind: VehicleKind, detail: number): Pattern {
 }
 
 /** `detail` scales the painted pictures; phones get by with less. */
-export function buildVehicle(kind: VehicleKind, detail = lite() ? 0.6 : 1): Vehicle {
+const usual = () => (lite() ? 0.6 : 1);
+
+export const isPrepared = (kind: VehicleKind, detail = usual()) => patterns.has(`${kind} ${detail}`);
+
+/** Builds the shapes a step at a time, so a later `buildVehicle` has little left to do. */
+export async function prepareVehicle(kind: VehicleKind, detail = usual()) {
   const name = `${kind} ${detail}`;
-  const pattern = patterns.get(name) ?? cutPattern(kind, detail);
-  patterns.set(name, pattern);
+  if (patterns.has(name)) return;
+  const steps = cutPattern(kind, detail);
+  let step = steps.next();
+  while (!step.done) {
+    await pause();
+    step = steps.next();
+  }
+  if (!patterns.has(name)) patterns.set(name, step.value);
+}
+
+export function buildVehicle(kind: VehicleKind, detail = usual()): Vehicle {
+  const name = `${kind} ${detail}`;
+  let pattern = patterns.get(name);
+  if (!pattern) {
+    const steps = cutPattern(kind, detail);
+    let step = steps.next();
+    while (!step.done) step = steps.next();
+    patterns.set(name, (pattern = step.value));
+  }
   const { vehicle, outfits } = pattern;
   const group = vehicle.group.clone(true);
   const wheels: THREE.Object3D[] = [];

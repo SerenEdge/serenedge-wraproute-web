@@ -3,7 +3,7 @@ import { lite } from "./quality";
 import type { Lights } from "./refine";
 
 /** What the paint reflects: a pale sky, a darker ground and three long softboxes. */
-export function studioEnvironment(renderer: THREE.WebGLRenderer) {
+export async function studioEnvironment(renderer: THREE.WebGLRenderer) {
   const scene = new THREE.Scene();
   const dome = new THREE.Mesh(
     new THREE.SphereGeometry(20, 48, 32),
@@ -28,7 +28,20 @@ export function studioEnvironment(renderer: THREE.WebGLRenderer) {
   panel(12, 2.4, 6, [7, 6, 10], "#ffeedd");
   panel(3, 9, 4, [-13, 4, 5], "#f6f3f0");
   panel(12, 2, 3, [-4, 6, -12]);
-  const generator = new THREE.PMREMGenerator(renderer);
+  // A rehearsal that only compiles, so that the real run does not freeze the page while it waits for shaders
+  let ready: Promise<unknown>[] | null = [];
+  const stage = new Proxy(renderer, {
+    get(target, key) {
+      if (key === "render" && ready) return (object: THREE.Object3D, camera: THREE.Camera) => ready?.push(target.compileAsync(object, camera));
+      const value = Reflect.get(target, key, target);
+      return typeof value === "function" ? value.bind(target) : value;
+    },
+    set: (target, key, value) => Reflect.set(target, key, value, target),
+  });
+  const generator = new THREE.PMREMGenerator(stage);
+  generator.fromScene(scene).dispose();
+  await Promise.race([Promise.all(ready), new Promise((done) => setTimeout(done, 8000))]);
+  ready = null;
   const result = generator.fromScene(scene);
   generator.dispose();
   scene.traverse((object) => {

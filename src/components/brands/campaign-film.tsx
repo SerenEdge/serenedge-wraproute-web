@@ -21,8 +21,8 @@ const SLOWEST = 36;
 
 type Shape = { src: string; stills: StaticImageData[] };
 const shapes: Record<"wide" | "tall", Shape> = {
-  wide: { src: "/film/campaign-wide-3.mp4", stills: [wide1, wide2, wide3, wide4] },
-  tall: { src: "/film/campaign-tall-3.mp4", stills: [tall1, tall2, tall3, tall4] },
+  wide: { src: "/film/campaign-wide-4.mp4", stills: [wide1, wide2, wide3, wide4] },
+  tall: { src: "/film/campaign-tall-4.mp4", stills: [tall1, tall2, tall3, tall4] },
 };
 
 const picture = (at: number) => Math.round((Math.min(TO, Math.max(FROM, at)) - FROM) * PER_STEP);
@@ -67,10 +67,13 @@ export function CampaignFilm({ at, rest, label }: { at: number; rest: number; la
   const wanted = near && shapeName !== null;
   useEffect(() => {
     if (!wanted || film?.from === shape.src) return;
-    const saving = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
-    if (saving || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const line = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    if (line?.saveData || /2g|3g/.test(line?.effectiveType ?? "") || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const stop = new AbortController();
-    fetch(shape.src, { signal: stop.signal, cache: broken ? "reload" : "default" })
+    // The page itself comes first
+    const loaded = document.readyState === "complete" ? Promise.resolve() : new Promise((done) => window.addEventListener("load", done, { once: true }));
+    loaded
+      .then(() => fetch(shape.src, { signal: stop.signal, priority: "low", cache: broken ? "reload" : "default" }))
       .then((response) => (response.ok ? response.blob() : Promise.reject(new Error(`Film answered ${response.status}`))))
       .then((blob) => setFilm({ from: shape.src, url: URL.createObjectURL(blob) }))
       .catch((error) => stop.signal.aborted || console.warn("Film unavailable, showing stills", error));
@@ -131,7 +134,8 @@ export function CampaignFilm({ at, rest, label }: { at: number; rest: number; la
     <div ref={host} role="img" aria-label={label} data-film={playing ? "ready" : "stills"} className="absolute inset-0 overflow-clip bg-cocoa">
       {wanted &&
         !playing &&
-        shape.stills.map((still, i) => (
+        // Only the first is in view before the scroll begins
+        shape.stills.slice(0, at > 0 ? 4 : 1).map((still, i) => (
           <Image key={still.src} src={still} alt="" sizes={shapeName === "wide" ? "(max-width: 1023px) 150vw, 100vw" : "100vw"} className={`${fit} transition-opacity duration-300 ease-route ${i === step ? "opacity-100" : "opacity-0"}`} />
         ))}
       {film?.from === shape.src && (
