@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+@theme {
+  --color-yellow: #ffc20e;
+  --color-yellow-hover: #ffd24d;
+  --color-ink: #141414;
+  --color-ink-hover: #2e2e2b;
+  --color-ink-raised: #2a2a27;
+  --color-kerb: #f3f3f0;
+  --color-asphalt: #4a4a46;
+  --color-mist: #d6d6d0;
+  --color-fog: #bdbdb7;
+}
+
+@theme inline {
+  --font-sans: var(--font-figtree), system-ui, sans-serif;
+  --font-display: var(--font-bricolage), sans-serif;
+}
+
+@layer base {
+  body {
+    background: #ffffff;
+    color: var(--color-ink);
+    font-weight: 500;
+    line-height: normal;
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+
+  /* A black outline disappears on black sections. */
+  .on-dark :focus-visible {
+    outline-color: var(--color-yellow);
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
