@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { sampleBrands } from "@/lib/campaign";
 import { buildCity, cityRoute, routeLine } from "../city";
-import { ease, palette } from "../kit";
+import { ease, onScreen, palette } from "../kit";
 import { sun } from "../light";
 import { pause, type SceneFactory } from "../stage";
 import { buildVehicle } from "../vehicles";
@@ -18,7 +18,7 @@ export type TrackedDayState = {
 const FIRST = 0.03;
 const SPAN = 0.92;
 
-/** A day of driving. The line behind the vehicle is coral where tracking was on and pale where it was off. */
+/** A day of driving. The line behind the vehicle is red where tracking was on and pale where it was off. */
 export const trackedDay: SceneFactory<TrackedDayState> = async ({ scene, camera, reduced }) => {
   const city = buildCity(scene, sun(scene, 24));
   await pause();
@@ -60,8 +60,8 @@ export const trackedDay: SceneFactory<TrackedDayState> = async ({ scene, camera,
         pose(0);
       }
       if (recolour) {
-        const on = new THREE.Color(palette.coral);
-        const off = new THREE.Color("#c3cfca");
+        const on = onScreen(palette.tukRed);
+        const off = onScreen(palette.sand);
         trail.tint((lap) => (state.tracked(state.from + ((lap - FIRST) / SPAN) * (state.to - state.from)) ? on : off));
       }
     },

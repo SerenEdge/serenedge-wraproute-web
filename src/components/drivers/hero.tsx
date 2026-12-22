@@ -23,7 +23,7 @@ export function DriversHero() {
   return (
     <Section
       label="Overview"
-      tone="lagoon"
+      tone="red"
       containerClassName="pointer-events-none max-lg:flex-none flat:flex-1 flat:py-4"
       backdrop={
         <PhoneStage poster={poster} label="The WrapRoute app during a drive, next to a wrapped tuk-tuk on the coast road. Drag the phone to turn it" angle={-0.56} vehicle={vehicle} className="relative min-h-[420px] flex-1 max-lg:order-last md:min-h-[560px] flat:absolute flat:inset-0 flat:min-h-0 lg:absolute lg:inset-0 lg:min-h-0">
@@ -31,14 +31,14 @@ export function DriversHero() {
         </PhoneStage>
       }
     >
-      <div className="flex min-w-0 max-w-[500px] flex-1 flex-col justify-center gap-4 md:max-lg:max-w-[600px] flat:max-w-[400px] flat:justify-start flat:gap-3 lg:gap-6 lg:max-xl:max-w-[420px] lg:pb-44 [&_a]:pointer-events-auto">
-        <h1 className={`${heroHeading} flat:text-[30px]!`}>Earn extra from the roads you already drive</h1>
-        <p className={`${lede} max-w-[31rem] text-on-dark-secondary max-lg:leading-normal flat:text-base lg:text-xl`}>
+      <div className="flex min-w-0 max-w-[560px] flex-1 flex-col justify-center gap-4 md:max-lg:max-w-[600px] flat:max-w-[400px] flat:justify-start flat:gap-3 lg:gap-6 lg:max-xl:max-w-[420px] lg:pb-44 [&_a]:pointer-events-auto">
+        <h1 className={`${heroHeading} flat:text-[30px]! lg:text-[clamp(46px,4.9vw,76px)]!`}>Earn extra from the roads you already drive</h1>
+        <p className={`${lede} max-w-[31rem] max-lg:leading-normal flat:text-base lg:text-xl`}>
           Pick a brand you like in the WrapRoute app, get the sticker fitted at our bay, and switch tracking on when you drive. You are paid for every hour it is on.
         </p>
         <div className="flex flex-wrap gap-2 pt-2 sm:gap-3 flat:pt-0">
-          <a href="#contact" className={`${buttonBase} ${buttonVariants.coral} h-12 px-4 max-sm:text-[15px] sm:px-6`}>Register my vehicle</a>
-          <a href="#how" className={`${buttonBase} ${buttonVariants.ghostDark} flat:bg-lagoon! h-12 px-4 max-sm:text-[15px] sm:px-6`}>How it works</a>
+          <a href="#contact" className={`${buttonBase} ${buttonVariants.cocoa} h-14 px-4 text-lg max-sm:text-base sm:px-6`}>Register my vehicle</a>
+          <a href="#how" className={`${buttonBase} ${buttonVariants.outlineOnRed} flat:bg-tuk-red! h-14 px-4 text-lg max-sm:text-base sm:px-6`}>How it works</a>
         </div>
       </div>
     </Section>

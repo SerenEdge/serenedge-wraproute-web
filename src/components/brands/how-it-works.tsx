@@ -39,13 +39,13 @@ const Words = memo(function Words({ index }: { index: number }) {
     <div className="grid">
       {chapters.map((chapter, i) => (
         <div key={chapter.tab} aria-hidden={i !== index} className={`col-start-1 row-start-1 flex flex-col gap-2 transition-opacity lg:gap-3 duration-200 ease-route ${i === index ? "opacity-100" : "opacity-0"}`}>
-          <h3 className="font-display text-[clamp(26px,2.8vw,40px)] flat:text-2xl font-medium leading-[1.06] tracking-[-0.02em] text-balance">{chapter.title}</h3>
-          <p className="leading-normal text-secondary lg:text-lg lg:leading-relaxed">{chapter.body}</p>
-          <dl className="flex gap-4 border-t border-line pt-2 md:mt-2 md:flex-col md:gap-0 md:border-0 md:pt-0 flat:mt-0 flat:flex-row flat:gap-4 flat:border-t flat:pt-2">
+          <h3 className="font-display text-[clamp(28px,3vw,44px)] flat:text-2xl leading-none tracking-[-0.04em] text-balance">{chapter.title}</h3>
+          <p className="leading-normal text-clay lg:text-lg">{chapter.body}</p>
+          <dl className="flex gap-4 border-t border-sand pt-2 md:mt-2 md:flex-col md:gap-0 md:border-0 md:pt-0 flat:mt-0 flat:flex-row flat:gap-4 flat:border-t flat:pt-2">
             {chapter.facts.map(([term, detail]) => (
-              <div key={term} className="flex flex-1 flex-col text-[15px] md:flex-row md:justify-between md:gap-6 md:border-t md:border-line md:py-2 flat:flex-col flat:gap-0 flat:border-0 flat:py-0">
-                <dt className="text-secondary">{term}</dt>
-                <dd className="font-semibold">{detail}</dd>
+              <div key={term} className="flex flex-1 flex-col text-base max-md:leading-snug md:flex-row md:justify-between md:gap-6 md:border-t md:border-sand md:py-2 flat:flex-col flat:gap-0 flat:border-0 flat:py-0">
+                <dt className="text-clay">{term}</dt>
+                <dd className="font-bold">{detail}</dd>
               </div>
             ))}
           </dl>
@@ -105,23 +105,23 @@ const reading = (value: number) => (still.matches ? Math.min(chapters.length - 1
   };
 
   return (
-    <section ref={track} id="how" data-section tabIndex={-1} aria-labelledby="how-title" className="relative h-[400svh] bg-mist lg:h-[460svh] text-ink">
+    <section ref={track} id="how" data-section tabIndex={-1} aria-labelledby="how-title" className="relative h-[400svh] on-light bg-paper lg:h-[460svh] text-cocoa">
       <div ref={panel} className="sticky top-[var(--nav-height)] flex h-[calc(100svh-var(--nav-height))] flex-col overflow-clip flat:flex-row">
         <div className="relative min-h-0 flex-1 flat:min-w-0 lg:absolute lg:inset-0">
           <CampaignFilm at={at} rest={rest} label={`A sample campaign in Colombo. ${chapters[index].title}`} />
           {/* Quietens the film so the words lead */}
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-lagoon-deep/20" />
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-cocoa/20" />
         </div>
         <div className={`${container} pointer-events-none relative flex w-full flat:w-1/2 flat:items-center lg:h-full lg:items-center lg:justify-end`}>
-          <div className="pointer-events-auto flex w-full flex-col gap-3 pb-3 pt-4 flat:gap-2 flat:py-2 md:gap-5 md:py-6 lg:w-[420px] lg:rounded-2xl lg:gap-6 lg:bg-mist lg:p-8">
-            <h2 id="how-title" className="text-[15px] font-medium text-secondary">How a campaign works for your brand</h2>
+          <div className="pointer-events-auto flex w-full flex-col gap-3 pb-3 pt-4 flat:gap-2 flat:py-2 md:gap-5 md:py-6 lg:w-[420px] lg:rounded-2xl lg:gap-6 lg:bg-paper lg:p-8">
+            <h2 id="how-title" className="text-base font-semibold text-clay">How a campaign works for your brand</h2>
             <Words index={index} />
             <ol className="grid grid-cols-4 gap-2">
               {chapters.map((chapter, i) => (
                 <li key={chapter.tab}>
-                  <button type="button" aria-current={i === index ? "step" : undefined} aria-label={chapter.title} onClick={() => show(i)} className={`flex min-h-11 w-full flex-col gap-2 py-2 text-left text-sm font-medium transition-colors duration-150 ${i === index ? "text-ink" : "text-muted hover:text-ink"}`}>
-                    <span aria-hidden="true" className="h-0.5 w-full overflow-hidden rounded-full bg-ink/15">
-                      <span className="block h-full origin-left bg-coral" style={{ transform: `scaleX(${Math.min(1, Math.max(0, at - i))})` }} />
+                  <button type="button" aria-current={i === index ? "step" : undefined} aria-label={chapter.title} onClick={() => show(i)} className={`flex min-h-11 w-full flex-col gap-2 py-2 text-left text-base font-semibold transition-colors duration-150 ${i === index ? "text-cocoa" : "text-clay hover:text-cocoa"}`}>
+                    <span aria-hidden="true" className="h-1.5 w-full overflow-hidden rounded-full bg-sand">
+                      <span className="block h-full origin-left bg-tuk-red" style={{ transform: `scaleX(${Math.min(1, Math.max(0, at - i))})` }} />
                     </span>
                     {chapter.tab}
                   </button>

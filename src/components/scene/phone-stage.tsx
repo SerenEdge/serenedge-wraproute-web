@@ -43,9 +43,9 @@ export function PhoneStage({ label, angle, index = 0, vehicle, poster, className
   }, [index]);
 
   const content = (
-    <div className="relative h-full overflow-clip bg-foam text-ink">
+    <div className="relative h-full overflow-clip bg-paper text-cocoa">
       {children(screen ? shown : index, capture)}
-      <span aria-hidden="true" className="pointer-events-none absolute left-1/2 top-2.5 h-6 w-20 -translate-x-1/2 rounded-full bg-[#0b1412]" />
+      <span aria-hidden="true" className="pointer-events-none absolute left-1/2 top-2.5 h-6 w-20 -translate-x-1/2 rounded-full bg-[#140b0a]" />
     </div>
   );
 
@@ -62,7 +62,7 @@ export function PhoneStage({ label, angle, index = 0, vehicle, poster, className
         className={`absolute! inset-0 ${vehicle?.route ? "" : "[mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)]"}`}
         fallback={
           <div className="flex size-full items-center justify-center">
-            <div className="h-[620px] w-[300px] overflow-hidden rounded-[52px] border-[10px] border-[#0b1412] shadow-xl">{content}</div>
+            <div className="h-[620px] w-[300px] overflow-hidden rounded-[52px] border-[10px] border-[#140b0a] shadow-xl">{content}</div>
           </div>
         }
       />

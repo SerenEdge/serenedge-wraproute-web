@@ -35,7 +35,7 @@ export function FittingScreen({ vehicle, brand, onDone }: FittingScreenProps) {
       }
     >
       <div className="flex h-24 shrink-0 flex-col items-center justify-center rounded-xl" style={{ background: art.fill, color: art.text }}>
-        <span className="font-display text-xl font-semibold">{art.brand}</span>
+        <span className="font-display text-xl tracking-[-0.03em]">{art.brand}</span>
         <span className="text-xs max-lg:text-sm">{wrapFor(brand, vehicle).name}</span>
       </div>
       <fieldset data-spot="slots">
@@ -53,7 +53,7 @@ export function FittingScreen({ vehicle, brand, onDone }: FittingScreenProps) {
           })}
         </div>
       </fieldset>
-      <span data-spot="removal" className="rounded-md text-[13px] max-lg:text-sm leading-[1.45] text-secondary">Removal at the end of the campaign is done by us too.</span>
+      <span data-spot="removal" className="rounded-md text-[13px] max-lg:text-sm leading-[1.45] text-clay">Removal at the end of the campaign is done by us too.</span>
     </AppScreen>
   );
 }

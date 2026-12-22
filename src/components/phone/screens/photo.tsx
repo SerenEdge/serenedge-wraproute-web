@@ -46,24 +46,24 @@ export function PhotoScreen({ capture, onDone }: PhotoScreenProps) {
         )
       }
     >
-      <div data-spot="frame" aria-live="polite" className="relative h-60 shrink-0 overflow-hidden rounded-xl bg-mist-deep">
+      <div data-spot="frame" aria-live="polite" className="relative h-60 shrink-0 overflow-hidden rounded-xl bg-sand">
         {review ? (
           photo ? (
             // eslint-disable-next-line @next/next/no-img-element -- a picture made in the browser a moment ago
             <img src={photo} alt="The vehicle beside the phone, as just photographed" className="size-full object-cover" />
           ) : (
-            <span className="flex size-full items-center justify-center text-sm font-medium text-secondary">Sample photo</span>
+            <span className="flex size-full items-center justify-center text-sm font-semibold text-cocoa">Sample photo</span>
           )
         ) : (
           <div className="flex size-full items-center justify-center">
             {corners.map((corner) => (
-              <span key={corner} aria-hidden="true" className={`absolute size-6 border-lagoon ${corner}`} />
+              <span key={corner} aria-hidden="true" className={`absolute size-6 border-cocoa ${corner}`} />
             ))}
-            <span className="max-w-40 text-center text-sm font-medium text-secondary">Fit the whole vehicle and the ad in the frame</span>
+            <span className="max-w-40 text-center text-sm font-semibold text-cocoa">Fit the whole vehicle and the ad in the frame</span>
           </div>
         )}
       </div>
-      <span data-spot="safe" className="rounded-md text-[13px] max-lg:text-sm text-secondary">Send it once you have stopped somewhere safe.</span>
+      <span data-spot="safe" className="rounded-md text-[13px] max-lg:text-sm text-clay">Send it once you have stopped somewhere safe.</span>
     </AppScreen>
   );
 }

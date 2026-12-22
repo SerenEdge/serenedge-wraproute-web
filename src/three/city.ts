@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { palette } from "./kit";
+import { onScreen, palette } from "./kit";
 import { lite } from "./quality";
 import type { Lights } from "./refine";
 
@@ -124,43 +124,43 @@ function facade(floors: number, style: number) {
   const next = random(floors * 31 + style * 7 + 5);
   for (let f = 0; f < floors - 1; f += 1) {
     const y = f * floor;
-    wall.fillStyle = "rgb(16 35 31 / 0.16)";
+    wall.fillStyle = "rgb(42 18 16 / 0.16)";
     wall.fillRect(0, y + floor - 8, width, 5);
     const windows = style ? [[28, 80], [148, 80]] : [[22, 52], [102, 52], [182, 52]];
     for (const [x, w] of windows) {
       wall.fillStyle = "#f7f4ec";
       wall.fillRect(x - 6, y + 34, w + 12, 88);
-      wall.fillStyle = "#35514e";
+      wall.fillStyle = "#4b3f3a";
       wall.fillRect(x, y + 40, w, 76);
-      wall.fillStyle = "#6f8f8a";
+      wall.fillStyle = "#94857b";
       wall.fillRect(x, y + 40, w, 26);
       wall.fillStyle = "#f7f4ec";
       wall.fillRect(x + w / 2 - 2, y + 40, 4, 76);
-      wall.fillStyle = "rgb(16 35 31 / 0.22)";
+      wall.fillStyle = "rgb(42 18 16 / 0.22)";
       wall.fillRect(x - 10, y + 122, w + 20, 6);
       if (next() < 0.55) {
-        glow.fillStyle = next() < 0.7 ? "#ffcf96" : "#d9ece6";
+        glow.fillStyle = next() < 0.7 ? "#ffcf96" : "#fff1d6";
         glow.fillRect(x, y + 40, w, 76);
       }
     }
   }
   const y = floor * (floors - 1);
-  wall.fillStyle = style ? "#2d5f7d" : "#a94f38";
+  wall.fillStyle = style ? "#5a3a33" : "#a81610";
   wall.fillRect(12, y + 14, width - 24, 28);
   wall.fillStyle = "#f7f4ec";
   wall.fillRect(28, y + 23, style ? 96 : 132, 10);
   for (const [x, open] of [[16, style === 0], [136, true]] as const) {
-    wall.fillStyle = open ? "#243a37" : "#9fb0aa";
+    wall.fillStyle = open ? "#33211d" : "#bcab98";
     wall.fillRect(x, y + 58, 104, floor - 58);
     if (open) {
       for (let i = 0; i < 12; i += 1) {
-        wall.fillStyle = ["#d98a5f", "#e6d3a8", "#5f9a86", "#c9d6d1"][Math.floor(next() * 4)];
+        wall.fillStyle = ["#d98a5f", "#f0ddb8", "#a81610", "#f7c9b8"][Math.floor(next() * 4)];
         wall.fillRect(x + 8 + (i % 4) * 23, y + 76 + Math.floor(i / 4) * 24, 17, 14);
       }
       glow.fillStyle = "#ffc27d";
       glow.fillRect(x, y + 58, 104, floor - 58);
     } else {
-      wall.fillStyle = "rgb(16 35 31 / 0.18)";
+      wall.fillStyle = "rgb(42 18 16 / 0.18)";
       for (let line = y + 66; line < y + floor; line += 9) wall.fillRect(x, line, 104, 2);
     }
   }
@@ -245,7 +245,7 @@ function waves() {
   const next = random(9);
   for (let i = 0; i < 150; i += 1) {
     const [x, y, length] = [next() * 512, next() * 512, 14 + next() * 46];
-    context.strokeStyle = next() < 0.5 ? "rgb(0 0 0 / 0.05)" : "rgb(0 0 0 / 0.09)";
+    context.strokeStyle = next() < 0.5 ? "rgb(0 0 0 / 0.03)" : "rgb(0 0 0 / 0.06)";
     context.globalCompositeOperation = "source-over";
     context.lineWidth = 1.5;
     for (const [ox, oy] of [[0, 0], [-512, 0], [0, -512]]) {
@@ -282,15 +282,15 @@ export type City = {
 };
 
 const stops: { at: number; sky: string; sun: string; power: number; windows: number }[] = [
-  { at: 0, sky: "#0b2a2c", sun: "#7fa6b4", power: 0.9, windows: 1 },
-  { at: 5, sky: "#163c3f", sun: "#8fb0b8", power: 0.6, windows: 0.9 },
+  { at: 0, sky: "#2a1210", sun: "#a5a3b8", power: 0.9, windows: 1 },
+  { at: 5, sky: "#4a2a26", sun: "#b0a8b8", power: 0.6, windows: 0.9 },
   { at: 6.5, sky: "#e3bfa6", sun: "#ffc79c", power: 2, windows: 0.25 },
-  { at: 9, sky: "#bcdad8", sun: "#fff0da", power: 2.9, windows: 0 },
-  { at: 15, sky: "#b9dad9", sun: "#fff2e0", power: 3, windows: 0 },
+  { at: 9, sky: "#f0ddb8", sun: "#fff0da", power: 2.9, windows: 0 },
+  { at: 15, sky: "#f0ddb8", sun: "#fff2e0", power: 3, windows: 0 },
   { at: 17.5, sky: "#e6b795", sun: "#ffb27a", power: 2.5, windows: 0.1 },
-  { at: 18.8, sky: "#5c5f66", sun: "#e79a7c", power: 1.1, windows: 0.8 },
-  { at: 20, sky: "#0f3336", sun: "#7fa6b4", power: 0.95, windows: 1 },
-  { at: 24, sky: "#0b2a2c", sun: "#7fa6b4", power: 0.9, windows: 1 },
+  { at: 18.8, sky: "#7a4a42", sun: "#e79a7c", power: 1.1, windows: 0.8 },
+  { at: 20, sky: "#2a1210", sun: "#a5a3b8", power: 0.95, windows: 1 },
+  { at: 24, sky: "#2a1210", sun: "#a5a3b8", power: 0.9, windows: 1 },
 ];
 
 export function buildCity(scene: THREE.Scene, { key, sky: fill }: Lights, options: CityOptions = {}): City {
@@ -325,10 +325,13 @@ export function buildCity(scene: THREE.Scene, { key, sky: fill }: Lights, option
     root.add(plane);
     return plane;
   };
-  flat(matt({ color: "#4a5a57" }), -ROAD / 2, 0, EAST * BLOCK + ROAD);
+  flat(matt({ color: "#51433f" }), -ROAD / 2, 0, EAST * BLOCK + ROAD);
   const ripples = waves();
   ripples.repeat.set(12, depth / 12);
-  flat(matt({ color: "#11504b", map: ripples, roughness: 0.5 }), -150, -0.9, 150 - ROAD / 2 - 2.6);
+  // Flat red, the same as the page, so words can stand on it
+  const water = new THREE.MeshBasicMaterial({ color: onScreen(palette.tukRed), map: ripples, toneMapped: false });
+  const sea = water.color.clone();
+  flat(water, -150, -0.9, 150 - ROAD / 2 - 2.6);
 
   const kerbs: { matrix: THREE.Matrix4 }[] = [];
   const marks: { matrix: THREE.Matrix4 }[] = [];
@@ -340,7 +343,7 @@ export function buildCity(scene: THREE.Scene, { key, sky: fill }: Lights, option
   const trees: { matrix: THREE.Matrix4 }[] = [];
   const lamps: { matrix: THREE.Matrix4 }[] = [];
   const rocks: { matrix: THREE.Matrix4 }[] = [];
-  const walls = ["#f1ede2", "#e7d8bf", "#d3e0da", "#efcfb8", "#bcd3cc", "#f4f1ea", "#dfc3a4"];
+  const walls = ["#f1ede2", "#e7d8bf", "#f7e3c4", "#efcfb8", "#f7c9b8", "#f4f1ea", "#dfc3a4"];
   const tiles = ["#b8674a", "#a65a42", "#c17a58", "#94533f"];
 
   // Promenade, sea wall and palms
@@ -397,8 +400,8 @@ export function buildCity(scene: THREE.Scene, { key, sky: fill }: Lights, option
             homes[0].push({ matrix: place(x - w * 0.2, h + 0.1, z, w * 0.36, 1.7, d * 0.4), colour: walls[5] });
             tanks.push({ matrix: place(x + w * 0.24, h + 0.1, z, 0.95, 1.2, 0.95) });
           }
-          if (next() < 0.6) awnings.push({ matrix: place(x, 2.05, z + side * (d / 2 + 0.45), w * 0.86, 0.07, 1), colour: ["#2f7a70", "#c4583d", "#2d5f7d", "#e2c58f"][Math.floor(next() * 4)] });
-          if (i === 0 && next() < 0.6) awnings.push({ matrix: place(x - w / 2 - 0.45, 2.05, z, 1, 0.07, d * 0.8), colour: ["#2f7a70", "#c4583d", "#2d5f7d"][Math.floor(next() * 3)] });
+          if (next() < 0.6) awnings.push({ matrix: place(x, 2.05, z + side * (d / 2 + 0.45), w * 0.86, 0.07, 1), colour: ["#d9231c", "#fff1d6", "#6b4a42", "#f0ddb8"][Math.floor(next() * 4)] });
+          if (i === 0 && next() < 0.6) awnings.push({ matrix: place(x - w / 2 - 0.45, 2.05, z, 1, 0.07, d * 0.8), colour: ["#d9231c", "#fff1d6", "#6b4a42"][Math.floor(next() * 3)] });
         }
       }
       if (next() < 0.55) trees.push({ matrix: place(cx + lot / 2 - 0.5, 0.1, cz + (next() - 0.5) * 8, 0.62, 0.8, 0.62, next() * 6) });
@@ -406,10 +409,10 @@ export function buildCity(scene: THREE.Scene, { key, sky: fill }: Lights, option
     }
   }
 
-  spread(box, matt({ color: "#b9beb4" }), kerbs);
-  spread(box, matt({ color: "#dfe4dd" }), marks, false);
+  spread(box, matt({ color: "#d9ccb2" }), kerbs);
+  spread(box, matt({ color: "#fff1d6" }), marks, false);
   const lit: THREE.MeshStandardMaterial[] = [];
-  const lid = matt({ color: "#cfd3cb" });
+  const lid = matt({ color: "#dccfb8" });
   homes.forEach((items, i) => {
     const wall = matt({ ...facade(Math.floor(i / 2) + 1, i % 2), emissive: "#ffffff", emissiveIntensity: 0 });
     lit.push(wall);
@@ -424,15 +427,15 @@ export function buildCity(scene: THREE.Scene, { key, sky: fill }: Lights, option
   spread(box, matt({}), awnings);
   const drum = new THREE.CylinderGeometry(0.5, 0.5, 1, 16);
   drum.translate(0, 0.5, 0);
-  spread(drum, matt({ color: "#22302e", roughness: 0.6 }), tanks);
+  spread(drum, matt({ color: "#2a1210", roughness: 0.6 }), tanks);
   spread(palm(), matt({ vertexColors: true, side: THREE.DoubleSide }), palms);
   spread(shadeTree(), matt({ vertexColors: true }), trees);
-  spread(box, matt({ color: "#5c6b67" }), lamps);
-  spread(new THREE.DodecahedronGeometry(0.8, 0), matt({ color: "#7b817a" }), rocks);
+  spread(box, matt({ color: "#6b4a42" }), lamps);
+  spread(new THREE.DodecahedronGeometry(0.8, 0), matt({ color: "#8f8175" }), rocks);
 
-  const fog = new THREE.Fog(palette.lagoon, 40, 130);
+  const fog = new THREE.Fog(onScreen(palette.tukRed), 40, 130);
   scene.fog = fog;
-  scene.background = new THREE.Color(palette.lagoon);
+  scene.background = onScreen(palette.tukRed);
   const aim = new THREE.Vector3(0.62, 1.15, 0.78);
   const colour = new THREE.Color();
 
@@ -442,13 +445,14 @@ export function buildCity(scene: THREE.Scene, { key, sky: fill }: Lights, option
       const i = Math.max(1, stops.findIndex((stop) => stop.at >= time));
       const [a, b] = [stops[i - 1], stops[i]];
       const mix = (time - a.at) / (b.at - a.at);
-      fog.color.set(sky ?? a.sky);
+      fog.color.copy(sky ? onScreen(sky) : colour.set(a.sky));
       if (!sky) fog.color.lerp(colour.set(b.sky), mix);
       (scene.background as THREE.Color).copy(fog.color);
       key.color.set(a.sun).lerp(colour.set(b.sun), mix);
       key.intensity = THREE.MathUtils.lerp(a.power, b.power, mix);
       fill.intensity = 0.25 + key.intensity * 0.42;
       scene.environmentIntensity = 0.16 + key.intensity * 0.19;
+      water.color.copy(sea).multiplyScalar(sky ? 1 : THREE.MathUtils.clamp(key.intensity / 2.6, 0.4, 1));
       const windows = THREE.MathUtils.lerp(a.windows, b.windows, mix);
       for (const wall of lit) wall.emissiveIntensity = windows * 1.1;
       // The sun crosses from inland to the sea

@@ -17,21 +17,21 @@ export function Faq() {
     <Section id="faq" className="max-lg:min-h-0!" containerClassName="gap-6 lg:gap-8 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-16">
       <div className="grid grid-cols-[1fr_auto] items-center gap-x-4 lg:flex lg:flex-col lg:items-start lg:gap-4">
         <h2 className={`${heading} max-lg:self-end`}>Questions drivers ask</h2>
-        <p className={`${lede} text-secondary max-lg:col-start-1 max-lg:mt-2 max-lg:self-start`}>
-          Something else? <a href="#contact" className="whitespace-nowrap pointer-coarse:-my-3 pointer-coarse:inline-block pointer-coarse:py-3 font-semibold text-coral-text underline underline-offset-4">Ask our team</a>
+        <p className={`${lede} text-clay max-lg:col-start-1 max-lg:mt-2 max-lg:self-start`}>
+          Something else? <a href="#contact" className="whitespace-nowrap pointer-coarse:-my-3 pointer-coarse:inline-block pointer-coarse:py-3 font-bold text-deep-red underline underline-offset-4">Ask our team</a>
         </p>
         <Image src={tukRear} quality={90} alt="" sizes="(min-width: 1024px) 560px, 90vw" className="max-lg:col-start-2 max-lg:row-span-2 max-lg:row-start-1 max-lg:w-32 max-sm:-mr-3 md:max-lg:w-56 flat:w-36! lg:mx-auto lg:mt-auto lg:w-full lg:max-w-[540px]" />
       </div>
-      <div className="border-b lg:self-center border-line">
+      <div className="border-b lg:self-center border-sand">
         {questions.map((item, index) => (
-          <details key={item.q} name="driver-faq" open={index === 0} className="group border-t border-line">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-4 font-display text-xl font-medium md:py-5 md:text-2xl [&::-webkit-details-marker]:hidden">
+          <details key={item.q} name="driver-faq" open={index === 0} className="group border-t border-sand">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-4 font-display text-xl leading-tight tracking-[-0.025em] md:py-5 md:text-2xl [&::-webkit-details-marker]:hidden">
               {item.q}
-              <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" className="shrink-0 text-coral-text transition-transform duration-200 ease-route group-open:rotate-45">
-                <path d="M10 3V17M3 10H17" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+              <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" className="shrink-0 text-deep-red transition-transform duration-200 ease-route group-open:rotate-45">
+                <path d="M10 3V17M3 10H17" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
               </svg>
             </summary>
-            <p className="max-w-[36rem] pb-6 leading-normal text-secondary lg:leading-relaxed">{item.a}</p>
+            <p className="max-w-[36rem] pb-6 leading-normal text-clay lg:text-lg">{item.a}</p>
           </details>
         ))}
       </div>

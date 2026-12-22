@@ -12,20 +12,20 @@ import {
 } from "react";
 import { sendEnquiry } from "@/app/actions";
 import { driverVehicleOptions, type ContactState } from "@/lib/contact";
-import { buttonBase, buttonVariants } from "./ui";
+import { buttonBase, buttonVariants, title } from "./ui";
 
 export type Audience = "brand" | "driver";
 
-const control = "rounded-[10px] border border-ink/25 bg-foam text-base text-ink aria-invalid:border-red-700";
-const input = `${control} h-12 w-full px-3.5`;
+const control = "rounded-2xl border-2 border-cocoa bg-paper text-lg font-medium text-cocoa transition-colors duration-150 hover:bg-cream aria-invalid:border-deep-red";
+const input = `${control} h-14 w-full px-4`;
 const row = "grid gap-4 sm:grid-cols-2";
 
 function Field({ label, error, children }: { label: string; error?: string; children: ReactNode }) {
   return (
-    <label className="flex flex-col gap-1.5 text-sm font-semibold">
+    <label className="flex flex-col gap-1.5 text-base font-semibold">
       {label}
       {children}
-      {error && <span className="font-medium text-red-700">{error}</span>}
+      {error && <span className="font-bold text-deep-red">{error}</span>}
     </label>
   );
 }
@@ -83,23 +83,23 @@ export function ContactForm({ defaultAudience }: { defaultAudience: Audience }) 
   const hiddenFor = (key: Audience) => hiddenStep(2) || (ready && audience !== key);
 
   return (
-    <form ref={form} action={formAction} onSubmit={onSubmit} noValidate className="flex min-w-0 flex-col justify-center gap-5 p-5 md:p-10">
+    <form ref={form} action={formAction} onSubmit={onSubmit} noValidate className="flex min-w-0 flex-col justify-center gap-5 p-5 pb-8 md:p-10">
       {ready && (
-        <div className="flex items-center gap-3 text-sm font-semibold text-secondary">
+        <div className="flex items-center gap-3 text-base font-semibold text-clay">
           <span aria-live="polite">Step {step} of 2</span>
           <span aria-hidden="true" className="flex flex-1 gap-1">
-            <span className="h-1 flex-1 rounded-full bg-coral" />
-            <span className={`h-1 flex-1 rounded-full transition-colors duration-150 ${step === 2 ? "bg-coral" : "bg-mist-deep"}`} />
+            <span className="h-1.5 flex-1 rounded-full bg-tuk-red" />
+            <span className={`h-1.5 flex-1 rounded-full transition-colors duration-150 ${step === 2 ? "bg-tuk-red" : "bg-sand"}`} />
           </span>
         </div>
       )}
 
       <fieldset hidden={hiddenStep(1)} className="flex flex-col gap-3">
-        <legend className="mb-3 font-display text-2xl font-semibold">Which one are you?</legend>
+        <legend className={`mb-4 text-3xl ${title}`}>Which one are you?</legend>
         {audiences.map((item) => (
           <label
             key={item.key}
-            className="flex cursor-pointer items-center gap-4 rounded-[14px] border border-line p-4 transition-colors duration-150 hover:border-ink/40 md:p-5 has-checked:border-lagoon has-checked:bg-mist"
+            className="flex cursor-pointer items-center gap-4 rounded-2xl border-2 border-sand p-4 transition-colors duration-150 hover:border-clay md:p-5 has-checked:border-cocoa has-checked:bg-cream"
           >
             <input
               type="radio"
@@ -107,11 +107,11 @@ export function ContactForm({ defaultAudience }: { defaultAudience: Audience }) 
               value={item.key}
               checked={audience === item.key}
               onChange={() => setAudience(item.key)}
-              className="size-5 accent-lagoon"
+              className="size-6 shrink-0 appearance-none rounded-full border-2 border-clay bg-paper checked:border-[7px] checked:border-deep-red"
             />
             <span className="flex flex-col gap-0.5">
-              <span className="text-lg font-semibold">{item.label}</span>
-              <span className="text-sm text-secondary">{item.detail}</span>
+              <span className="text-lg font-bold leading-snug">{item.label}</span>
+              <span className="text-base text-clay">{item.detail}</span>
             </span>
           </label>
         ))}
@@ -136,7 +136,7 @@ export function ContactForm({ defaultAudience }: { defaultAudience: Audience }) 
           </Field>
         </div>
         <Field label="What are you promoting, and where" error={errors.brief}>
-          <textarea rows={3} maxLength={2000} data-lenis-prevent className={`${control} w-full resize-y px-3.5 py-3`} {...invalid("brief")} />
+          <textarea rows={3} maxLength={2000} data-lenis-prevent className={`${control} w-full resize-y px-4 py-3`} {...invalid("brief")} />
         </Field>
       </fieldset>
 
@@ -164,33 +164,33 @@ export function ContactForm({ defaultAudience }: { defaultAudience: Audience }) 
         </div>
         <div className="flex flex-col gap-1">
           <label className="flex min-h-11 items-center gap-3 font-semibold">
-            <input type="checkbox" className="size-5 accent-lagoon" {...invalid("consent")} />
+            <input type="checkbox" className="size-6 accent-deep-red" {...invalid("consent")} />
             WrapRoute can call me about campaigns
           </label>
-          {errors.consent && <span className="text-sm font-medium text-red-700">Tick this so we can call you back</span>}
+          {errors.consent && <span className="text-base font-bold text-deep-red">Tick this so we can call you back</span>}
         </div>
       </fieldset>
 
       {/* Separate keys so the Continue button is never reused as the submit button mid-click. */}
       <div className="flex flex-wrap gap-3">
         {hiddenStep(2) ? (
-          <button key="next" type="button" onClick={() => goTo(2)} className={`${buttonBase} ${buttonVariants.ink} h-12 px-8`}>
+          <button key="next" type="button" onClick={() => goTo(2)} className={`${buttonBase} ${buttonVariants.red} h-14 px-8 text-lg`}>
             Continue
           </button>
         ) : (
           <>
-            <button key="send" type="submit" disabled={pending} className={`${buttonBase} ${buttonVariants.coral} h-12 px-6 disabled:opacity-60`}>
+            <button key="send" type="submit" disabled={pending} className={`${buttonBase} ${buttonVariants.red} h-14 px-6 text-lg`}>
               {pending ? "Sending…" : audience === "brand" ? "Send to our team" : ready ? "Register my vehicle" : "Send"}
             </button>
             {ready && (
-              <button key="back" type="button" disabled={pending} onClick={() => goTo(1)} className={`${buttonBase} ${buttonVariants.ghost} h-12 px-6`}>
+              <button key="back" type="button" disabled={pending} onClick={() => goTo(1)} className={`${buttonBase} ${buttonVariants.outline} h-14 px-6 text-lg`}>
                 Back
               </button>
             )}
           </>
         )}
       </div>
-      <p role="status" className={`font-semibold empty:-mt-5 ${state.status === "error" ? "text-red-700" : "text-ink"}`}>
+      <p role="status" className={`font-semibold empty:-mt-5 ${state.status === "error" ? "text-deep-red" : "text-cocoa"}`}>
         {current && step === 2 ? state.message : ""}
       </p>
     </form>

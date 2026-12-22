@@ -31,28 +31,28 @@ export function MonthScreen({ onDone }: { onDone?: () => void }) {
         </button>
       }
     >
-      <div data-spot="total" className="flex flex-col rounded-xl bg-lagoon px-4 py-3 text-on-dark">
-        <span className="text-[13px] max-lg:text-sm text-on-dark-secondary">Hours tracked</span>
-        <span className="font-display text-[44px] font-medium leading-tight">{total} h</span>
-        <span className="text-[13px] max-lg:text-sm text-on-dark-secondary">Paid at the end of the month</span>
+      <div data-spot="total" className="flex flex-col rounded-xl bg-cocoa px-4 py-3 text-cream">
+        <span className="text-[13px] max-lg:text-sm text-sand">Hours tracked</span>
+        <span className="font-display text-[44px] leading-tight tracking-[-0.045em]">{total} h</span>
+        <span className="text-[13px] max-lg:text-sm text-sand">Paid at the end of the month</span>
       </div>
       <div data-spot="weeks" role="group" aria-label="Weeks. Choose one" className="flex flex-1 items-stretch gap-2">
         {weeks.map((item, i) => (
           <button key={item.name} type="button" aria-pressed={i === index} aria-label={`${item.name}, ${item.counted} hours`} onClick={() => setIndex(i)} className="flex min-h-36 flex-1 flex-col justify-end gap-1.5">
             <span className={`flex flex-col overflow-hidden rounded-md transition-opacity duration-150 ${i === index ? "" : "opacity-45"}`} style={{ height: `${(item.counted / most) * 86}%` }}>
-              <span className="bg-coral" style={{ flexGrow: item.rush }} />
-              <span className="bg-lagoon" style={{ flexGrow: item.counted - item.rush }} />
+              <span className="bg-tuk-red" style={{ flexGrow: item.rush }} />
+              <span className="bg-cocoa" style={{ flexGrow: item.counted - item.rush }} />
             </span>
-            <span className="whitespace-nowrap text-[11px] max-lg:text-sm max-lg:tracking-tight text-secondary">{item.name}</span>
+            <span className="whitespace-nowrap text-[11px] max-lg:text-sm max-lg:tracking-tight text-clay">{item.name}</span>
           </button>
         ))}
       </div>
       <dl data-spot="rush" aria-live="polite" className="flex flex-col text-sm">
-        {[["Tracked", week.counted, "bg-lagoon"], ["At rush hour", week.rush, "bg-coral"]].map(([label, hours, dot]) => (
-          <div key={label} className="flex items-center gap-2 border-t border-line py-2">
+        {[["Tracked", week.counted, "bg-cocoa"], ["At rush hour", week.rush, "bg-tuk-red"]].map(([label, hours, dot]) => (
+          <div key={label} className="flex items-center gap-2 border-t border-sand py-2">
             <span aria-hidden="true" className={`size-2.5 rounded-sm ${dot}`} />
             <dt>{label}</dt>
-            <dd className="ml-auto font-semibold">{hours} h</dd>
+            <dd className="ml-auto font-bold">{hours} h</dd>
           </div>
         ))}
       </dl>

@@ -6,7 +6,7 @@ import { vehicleTypes } from "@/lib/site";
 import type { TurntableState } from "@/three/scenes/turntable";
 import { Stage } from "../scene/stage";
 import { Section } from "../section";
-import { buttonBase, buttonVariants, heading, segment, segmentGroup } from "../ui";
+import { buttonBase, buttonVariants, card, heading, segment, segmentGroup, title } from "../ui";
 
 const load = () => import("@/three/scenes/turntable").then((module) => module.turntable);
 
@@ -64,12 +64,12 @@ export function Configurator() {
   );
 
   return (
-    <Section id="vehicles" tone="mist-deep" containerClassName="gap-4 flat:grid flat:grid-cols-2 flat:gap-x-6">
+    <Section id="vehicles" tone="cream" containerClassName="gap-4 flat:grid flat:grid-cols-2 flat:gap-x-6">
       <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3 flat:col-span-2">
         <h2 className={heading}>Pick your vehicles</h2>
         <div role="group" aria-label="Vehicle type" className={`${segmentGroup} max-sm:w-full`}>
           {vehicleTypes.map((type) => (
-            <button key={type} type="button" aria-pressed={type === name} onClick={() => setName(type)} className={`${segment(type === name)} min-h-11 px-4 text-[15px] max-sm:flex-1 max-sm:px-2 lg:pointer-fine:min-h-10`}>
+            <button key={type} type="button" aria-pressed={type === name} onClick={() => setName(type)} className={`${segment(type === name)} min-h-11 px-5 text-base max-sm:flex-1 max-sm:px-2`}>
               {type}
             </button>
           ))}
@@ -87,31 +87,31 @@ export function Configurator() {
           className="fade-floor h-[270px] md:h-[440px] flat:row-span-2 flat:h-[260px] lg:-mx-6 lg:h-auto lg:min-h-[300px] lg:flex-1"
         />
         <div aria-live="polite" className="flex flex-col gap-2 max-lg:order-2 flat:col-start-2 lg:max-w-[16rem] lg:gap-3 lg:pointer-events-none lg:absolute lg:left-0 lg:top-4">
-          <h3 className="font-display text-[28px] font-medium leading-tight">{name}</h3>
-          <p className="leading-relaxed text-secondary">{vehicle.blurb}</p>
+          <h3 className={`text-4xl ${title}`}>{name}</h3>
+          <p className="leading-normal text-clay lg:text-lg">{vehicle.blurb}</p>
         </div>
         <dl className="grid grid-cols-2 gap-4 max-lg:order-2 flat:col-start-2 lg:flex lg:max-w-[15rem] lg:flex-col lg:pointer-events-none lg:absolute lg:right-0 lg:top-4">
           {[["Ad options", vehicle.coverages.map((item) => describe(vehicle.kind, item).name).join(", ")], ["Good for", vehicle.best]].map(([term, detail]) => (
             <div key={term} className="flex flex-col gap-1">
-              <dt className="text-sm font-semibold">{term}</dt>
-              <dd className="leading-normal text-secondary">{detail}</dd>
+              <dt className="font-bold">{term}</dt>
+              <dd className="leading-normal text-clay">{detail}</dd>
             </div>
           ))}
         </dl>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4 rounded-2xl border border-line bg-foam p-4 max-lg:order-1 flat:col-start-2 flat:row-start-2 lg:gap-y-5 lg:px-5">
+      <div className={`${card} flex flex-wrap items-center justify-between gap-x-8 gap-y-4 p-4 max-lg:order-1 flat:col-start-2 flat:row-start-2 lg:gap-y-5`}>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 max-sm:w-full sm:min-w-72 sm:flex-1">
           <div role="group" aria-label="Wrap size" className="flex gap-1 max-sm:w-full">
             {vehicle.coverages.map((item) => (
-              <button key={item} type="button" aria-pressed={item === id} onClick={() => setWanted(item)} className={`${segment(item === id)} h-11 px-4 text-[15px] max-sm:flex-1 max-sm:px-1.5 flat:px-3 lg:pointer-fine:h-10`}>
+              <button key={item} type="button" aria-pressed={item === id} onClick={() => setWanted(item)} className={`${segment(item === id)} h-12 px-4 text-base max-sm:flex-1 max-sm:px-1.5 flat:px-3`}>
                 {describe(vehicle.kind, item).name}
               </button>
             ))}
           </div>
-          <span aria-live="polite" className="text-[15px] text-secondary">{coverage.note}</span>
+          <span aria-live="polite" className="text-base text-clay">{coverage.note}</span>
         </div>
-        <a href="#contact" className={`${buttonBase} ${buttonVariants.coral} h-11 px-5 max-sm:h-12 max-sm:w-full`}>Plan on this vehicle</a>
+        <a href="#contact" className={`${buttonBase} ${buttonVariants.cocoa} h-12 px-6 max-sm:h-14 max-sm:w-full`}>Plan on this vehicle</a>
       </div>
     </Section>
   );

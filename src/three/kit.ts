@@ -2,15 +2,25 @@ import * as THREE from "three";
 import { mergeGeometries, toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
 import { lite } from "./quality";
 
+/** The brand kit, as in globals.css. */
 export const palette = {
-  lagoon: "#0e3b36",
-  lagoonDeep: "#0a2b27",
-  lagoonRaised: "#16504a",
-  mist: "#eef3f0",
-  foam: "#f8fbf9",
-  coral: "#f26a4b",
-  ink: "#10231f",
+  tukRed: "#d9231c",
+  cream: "#fff1d6",
+  cocoa: "#2a1210",
+  paper: "#fffbf2",
+  deepRed: "#a81610",
+  sand: "#f0ddb8",
+  clay: "#6b4a42",
 };
+
+/** For flat, unlit colours that must match the page exactly. The finer pictures are tone mapped as a whole, which would shift them, so this leans the other way. */
+export function onScreen(color: string) {
+  const result = new THREE.Color(color);
+  if (lite()) return result;
+  const low = Math.min(result.r, result.g, result.b);
+  const lift = low < 0.04 ? Math.sqrt(low / 6.25) - low : 0.04;
+  return result.setRGB(result.r + lift, result.g + lift, result.b + lift);
+}
 
 type Finish = Partial<Pick<THREE.MeshPhysicalMaterialParameters, "roughness" | "metalness" | "clearcoat" | "transparent" | "opacity" | "side" | "map" | "roughnessMap" | "alphaTest">>;
 
@@ -112,7 +122,7 @@ export const printFamily = () => getComputedStyle(document.documentElement).getP
 
 /** Fonts used on canvases must be loaded before drawing, or the first print falls back. */
 export function loadPrintFont() {
-  return document.fonts.load(`600 48px ${printFamily()}`).catch(() => []);
+  return document.fonts.load(`800 48px ${printFamily()}`).catch(() => []);
 }
 
 /** The printed vinyl. `textY` moves the words clear of wheel arches. */
@@ -138,11 +148,11 @@ export function artwork(aspect: number, art: Artwork, textY = 0.5) {
 
   const room = w * 0.84;
   let size = h * 0.3;
-  ink.font = `600 ${size}px ${printFamily()}`;
+  ink.font = `800 ${size}px ${printFamily()}`;
   size *= Math.min(1, room / ink.measureText(art.brand).width);
-  ink.font = `600 ${size}px ${printFamily()}`;
+  ink.font = `800 ${size}px ${printFamily()}`;
   ink.fillText(art.brand, w / 2, h * textY - size * 0.22);
-  ink.font = `500 ${size * 0.4}px ${printFamily()}`;
+  ink.font = `800 ${size * 0.4}px ${printFamily()}`;
   ink.fillText(art.line, w / 2, h * textY + size * 0.58);
 
   const texture = new THREE.CanvasTexture(canvas);
@@ -157,9 +167,9 @@ export function contactShadow(width: number, depth: number, opacity = 0.4) {
   canvas.width = canvas.height = 128;
   const ink = canvas.getContext("2d")!;
   const fade = ink.createRadialGradient(64, 64, 4, 64, 64, 64);
-  fade.addColorStop(0, "rgba(6,22,19,1)");
-  fade.addColorStop(0.55, "rgba(6,22,19,0.55)");
-  fade.addColorStop(1, "rgba(6,22,19,0)");
+  fade.addColorStop(0, "rgba(42,18,16,1)");
+  fade.addColorStop(0.55, "rgba(42,18,16,0.55)");
+  fade.addColorStop(1, "rgba(42,18,16,0)");
   ink.fillStyle = fade;
   ink.fillRect(0, 0, 128, 128);
   const plane = new THREE.Mesh(

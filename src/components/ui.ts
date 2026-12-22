@@ -3,25 +3,34 @@
 export const container = "mx-auto max-w-[1328px] px-5 sm:px-6";
 
 export const buttonBase =
-  "inline-flex items-center justify-center gap-2 rounded-[10px] border font-semibold no-underline transition-[color,background-color,border-color,transform] duration-150 ease-route active:scale-[0.98]";
+  "inline-flex items-center justify-center gap-2 rounded-2xl border-2 font-bold no-underline transition-[color,background-color,border-color,transform] duration-150 ease-route active:scale-[0.98] disabled:pointer-events-none disabled:border-sand disabled:bg-sand disabled:text-clay";
 
 export const buttonVariants = {
-  coral: "border-coral bg-coral text-ink hover:border-coral-hover hover:bg-coral-hover",
-  ink: "border-ink bg-ink text-on-dark hover:bg-lagoon-raised",
-  /** Secondary action on light surfaces. */
-  ghost: "border-ink/25 bg-transparent text-ink hover:border-ink/50",
-  /** Secondary action on lagoon surfaces. */
-  ghostDark: "border-on-dark/30 bg-transparent text-on-dark hover:border-on-dark/60",
+  /** The one red button on a screen. Never on a red surface. */
+  red: "border-tuk-red bg-tuk-red text-paper hover:border-deep-red hover:bg-deep-red",
+  /** The main action everywhere else, red surfaces included. */
+  cocoa: "border-cocoa bg-cocoa text-cream hover:border-clay hover:bg-clay",
+  /** Second action on cream and paper. */
+  outline: "border-cocoa bg-transparent text-cocoa hover:bg-sand",
+  /** Second action on red. */
+  outlineOnRed: "border-paper bg-transparent text-paper hover:bg-deep-red",
 };
 
-export const heading = "font-display text-[clamp(30px,3.9vw,52px)] font-medium leading-[1.04] tracking-[-0.02em] text-balance";
+export const heading = "font-display text-[clamp(32px,4vw,56px)] leading-[0.98] tracking-[-0.045em] text-balance";
 
-export const heroHeading = "font-display text-[clamp(36px,5.2vw,72px)] font-medium leading-[1.02] tracking-[-0.03em] text-balance";
+export const heroHeading = "font-display text-[clamp(38px,5.6vw,84px)] leading-[0.94] tracking-[-0.05em] text-balance";
 
-export const lede = "text-lg leading-relaxed";
+/** Titles inside sections and cards. */
+export const title = "font-display leading-[1.05] tracking-[-0.03em]";
 
-export const segmentGroup = "flex gap-1 rounded-[14px] border border-line bg-foam p-1 text-ink";
+export const lede = "text-lg leading-normal";
+
+export const card = "on-light rounded-2xl bg-paper text-cocoa";
+
+export const segmentGroup = "on-light flex gap-1 rounded-2xl border-2 border-cocoa bg-paper p-1 text-cocoa";
 
 export function segment(active: boolean) {
-  return `rounded-[10px] font-medium transition-colors duration-150 ${active ? "bg-lagoon text-on-dark" : "bg-transparent text-ink hover:bg-mist-deep"}`;
+  return `rounded-[10px] font-bold transition-colors duration-150 ${active ? "bg-cocoa text-cream" : "bg-transparent text-cocoa hover:bg-sand"}`;
 }
+
+export const tag = "rounded-[10px] px-3 py-1 font-display tracking-[-0.02em]";

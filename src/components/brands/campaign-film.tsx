@@ -128,7 +128,7 @@ export function CampaignFilm({ at, rest, label }: { at: number; rest: number; la
 
   const fit = `absolute inset-0 size-full object-cover ${shapeName === "wide" ? "object-left" : "object-center"}`;
   return (
-    <div ref={host} role="img" aria-label={label} data-film={playing ? "ready" : "stills"} className="absolute inset-0 overflow-clip bg-lagoon-deep">
+    <div ref={host} role="img" aria-label={label} data-film={playing ? "ready" : "stills"} className="absolute inset-0 overflow-clip bg-cocoa">
       {wanted &&
         !playing &&
         shape.stills.map((still, i) => (

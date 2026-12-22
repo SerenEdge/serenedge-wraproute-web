@@ -17,7 +17,7 @@ function sheet(art: (typeof sampleBrands)[keyof typeof sampleBrands]) {
   const geometry = new THREE.PlaneGeometry(width, height, 30, 1);
   const material = finish("#ffffff", { roughness: 0.75, map: artwork(width / height, art) });
   const face = new THREE.Mesh(geometry, material);
-  const back = new THREE.Mesh(geometry, finish("#f3f1ea", { side: THREE.BackSide, roughness: 0.9 }));
+  const back = new THREE.Mesh(geometry, finish("#fffbf2", { side: THREE.BackSide, roughness: 0.9 }));
   for (const item of [face, back]) item.castShadow = true;
   const group = new THREE.Group();
   group.add(face, back);
@@ -41,7 +41,7 @@ function sheet(art: (typeof sampleBrands)[keyof typeof sampleBrands]) {
 
 export const stickerBay: SceneFactory<StickerBayState> = ({ scene, camera, drag, reduced }) => {
   sun(scene, 7);
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ color: "#0a2b27", opacity: 0.36 }));
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ color: palette.cocoa, opacity: 0.36 }));
   floor.rotation.x = -Math.PI / 2;
   floor.receiveShadow = true;
   scene.add(floor);
@@ -54,11 +54,11 @@ export const stickerBay: SceneFactory<StickerBayState> = ({ scene, camera, drag,
 
   // The road slides under the vehicle in the last step
   const road = new THREE.Group();
-  const tar = new THREE.Mesh(new THREE.PlaneGeometry(40, 1.9), finish(palette.lagoon, { roughness: 0.95, transparent: true }));
+  const tar = new THREE.Mesh(new THREE.PlaneGeometry(40, 1.9), finish(palette.cocoa, { roughness: 0.95, transparent: true }));
   tar.rotation.x = -Math.PI / 2;
   tar.position.y = 0.001;
   tar.receiveShadow = true;
-  const paint = finish(palette.coral, { roughness: 0.8, transparent: true });
+  const paint = finish(palette.cream, { roughness: 0.8, transparent: true });
   const dashes = new THREE.Group();
   for (let i = -12; i < 13; i += 1) {
     const dash = new THREE.Mesh(new THREE.ShapeGeometry(roundedRect(0.85, 0.09, 0.04)), paint);

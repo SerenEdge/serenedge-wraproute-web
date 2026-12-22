@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { CSS3DRenderer } from "three/addons/renderers/CSS3DRenderer.js";
 import { buildCity } from "../city";
-import { contactShadow, ease, fitDistance, palette, type Artwork } from "../kit";
+import { contactShadow, ease, fitDistance, onScreen, palette, type Artwork } from "../kit";
 import { sun } from "../light";
 import { buildPhone } from "../phone";
 import type { SceneFactory } from "../stage";
@@ -17,7 +17,7 @@ export type Companion = {
   turn: number;
   /** Draw the route it is driving. */
   route?: boolean;
-  /** The route is coral while tracking is on and grey while it is off. */
+  /** The route is red while tracking is on and grey while it is off. */
   tracking?: boolean;
 };
 
@@ -47,7 +47,7 @@ function routeRibbon(y: number) {
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
   geometry.setIndex(index);
-  return new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ color: palette.coral, side: THREE.DoubleSide, toneMapped: false }));
+  return new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ color: onScreen(palette.tukRed), side: THREE.DoubleSide, toneMapped: false }));
 }
 
 export const handset: SceneFactory<HandsetState> = ({ host, scene, camera, shoot, drag, reduced, invalidate }) => {
@@ -59,7 +59,7 @@ export const handset: SceneFactory<HandsetState> = ({ host, scene, camera, shoot
   const under = contactShadow(4.2, 2, 0.45);
   under.position.y = floorY;
   holder.add(phone.group, under);
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ color: "#04110f", opacity: 0.42 }));
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ color: "#1a0807", opacity: 0.42 }));
   floor.rotation.x = -Math.PI / 2;
   floor.position.y = floorY - 0.002;
   floor.receiveShadow = true;
@@ -112,10 +112,10 @@ export const handset: SceneFactory<HandsetState> = ({ host, scene, camera, shoot
         root.rotation.y = -Math.PI / 2;
         root.position.set(0, floorY - 0.004, 2);
         floor.visible = false;
-        scene.fog = new THREE.Fog(palette.lagoon, 18, 90);
+        scene.fog = new THREE.Fog(onScreen(palette.tukRed), 18, 90);
       }
     }
-    ribbon?.material.color.set(next.tracking === false ? "#5f7d76" : palette.coral);
+    ribbon?.material.color.copy(onScreen(next.tracking === false ? "#b39c8e" : palette.tukRed));
   }
 
   return {
@@ -191,7 +191,7 @@ export const handset: SceneFactory<HandsetState> = ({ host, scene, camera, shoot
       lens.position.copy(aim).add(new THREE.Vector3(-1.4 * Math.sign(park.position.x), 1.2, 8));
       lens.lookAt(aim);
       holder.visible = false;
-      scene.background = new THREE.Color("#c9d9d6");
+      scene.background = new THREE.Color(palette.sand);
       const print = shoot(lens, 744, 720);
       holder.visible = true;
       scene.background = null;

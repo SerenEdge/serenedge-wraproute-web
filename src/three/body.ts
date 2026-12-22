@@ -11,7 +11,7 @@ export type Ring = { front: [x: number, y: number]; back: [x: number, y: number]
 export type Face = "left" | "right" | "front" | "back";
 type Bounds = { x: [number, number]; y: [number, number]; half: number };
 
-const GLASS = "#18302c";
+const GLASS = "#24211f";
 
 /** Draws on one face in world units: x forward (or z across), y up. Text always reads the right way round. */
 export class Pen {
@@ -36,7 +36,7 @@ export class Pen {
     this.color.globalCompositeOperation = "source-over";
   }
 
-  line(path: Path2D, color = "rgb(16 35 31 / 0.4)", width = 0.009) {
+  line(path: Path2D, color = "rgb(42 18 16 / 0.4)", width = 0.009) {
     this.color.strokeStyle = color;
     this.color.lineWidth = width;
     this.color.lineJoin = this.color.lineCap = "round";
@@ -46,11 +46,11 @@ export class Pen {
   /** Dark glass with a soft sky reflection near the top and a rubber edge. */
   glass(path: Path2D, bottom: number, top: number) {
     const tone = this.color.createLinearGradient(0, bottom, 0, top);
-    tone.addColorStop(0, "#122622");
+    tone.addColorStop(0, "#191615");
     tone.addColorStop(0.6, GLASS);
-    tone.addColorStop(1, "#3a5a55");
+    tone.addColorStop(1, "#575350");
     this.fill(path, tone, 0.06);
-    this.line(path, "#0d1917", 0.022);
+    this.line(path, "#141110", 0.022);
   }
 
   /** The printed design: colour, rings growing from one corner, brand and line. */
@@ -80,11 +80,11 @@ export class Pen {
     ink.textAlign = "center";
     ink.textBaseline = "middle";
     let size = height * 62;
-    ink.font = `600 ${size}px ${printFamily()}`;
+    ink.font = `800 ${size}px ${printFamily()}`;
     size *= Math.min(1, (width * 100) / ink.measureText(art.brand).width);
-    ink.font = `600 ${size}px ${printFamily()}`;
+    ink.font = `800 ${size}px ${printFamily()}`;
     ink.fillText(art.brand, 0, -size * 0.24);
-    ink.font = `500 ${size * 0.4}px ${printFamily()}`;
+    ink.font = `800 ${size * 0.4}px ${printFamily()}`;
     ink.fillText(art.line, 0, size * 0.56);
     ink.restore();
   }
@@ -97,7 +97,7 @@ export class Pen {
     ink.fillStyle = color;
     ink.textAlign = "center";
     ink.textBaseline = "middle";
-    ink.font = `600 ${size * 100}px ${printFamily()}`;
+    ink.font = `800 ${size * 100}px ${printFamily()}`;
     ink.fillText(text, 0, 0);
     ink.restore();
   }
@@ -183,7 +183,7 @@ export class Skin {
       front: make("front"),
       back: make("back"),
       roof: finish("#ffffff", { roughness: 0.38, clearcoat }),
-      under: finish("#1b2624", { roughness: 0.9 }),
+      under: finish("#231f1e", { roughness: 0.9 }),
     };
   }
 

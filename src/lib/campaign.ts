@@ -4,9 +4,9 @@ import type { vehicleTypes } from "./site";
 
 /** Sample brands used across the site. None are real companies. */
 export const sampleBrands = {
-  kalu: { brand: "Kalu Coffee", line: "Brewed in Kandy", fill: "#f26a4b", text: "#10231f" },
-  nila: { brand: "Nila Mobile", line: "Talk all day", fill: "#1d6394", text: "#f8fbf9" },
-  sero: { brand: "Sero Fresh", line: "Picked this morning", fill: "#6b2d5c", text: "#f8fbf9" },
+  kalu: { brand: "Kalu Coffee", line: "Brewed in Kandy", fill: "#d9231c", text: "#fff1d6" },
+  nila: { brand: "Nila Mobile", line: "Talk all day", fill: "#1c4f82", text: "#fffbf2" },
+  sero: { brand: "Sero Fresh", line: "Picked this morning", fill: "#5b2a56", text: "#fffbf2" },
 } satisfies Record<string, Artwork>;
 
 export type BrandId = keyof typeof sampleBrands;

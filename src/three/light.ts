@@ -11,7 +11,7 @@ export function studioEnvironment(renderer: THREE.WebGLRenderer) {
       side: THREE.BackSide,
       vertexShader: "varying vec3 way; void main() { way = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
       fragmentShader: `varying vec3 way; void main() {
-        vec3 ground = vec3(0.16, 0.19, 0.18); vec3 horizon = vec3(0.5, 0.55, 0.55); vec3 sky = vec3(0.62, 0.72, 0.78);
+        vec3 ground = vec3(0.19, 0.175, 0.165); vec3 horizon = vec3(0.55, 0.535, 0.515); vec3 sky = vec3(0.7, 0.71, 0.73);
         float h = way.y;
         vec3 c = h < 0.0 ? mix(horizon * 0.7, ground, smoothstep(0.0, -0.12, h)) : mix(horizon, sky, smoothstep(0.0, 0.7, h));
         gl_FragColor = vec4(c, 1.0); }`,
@@ -26,7 +26,7 @@ export function studioEnvironment(renderer: THREE.WebGLRenderer) {
   };
   panel(9, 5, 5, [0, 12, 1]);
   panel(12, 2.4, 6, [7, 6, 10], "#ffeedd");
-  panel(3, 9, 4, [-13, 4, 5], "#e8f6fa");
+  panel(3, 9, 4, [-13, 4, 5], "#f6f3f0");
   panel(12, 2, 3, [-4, 6, -12]);
   const generator = new THREE.PMREMGenerator(renderer);
   const result = generator.fromScene(scene);
@@ -56,7 +56,7 @@ export function sun(scene: THREE.Scene, reach: number, intensity = 2.4): Lights 
   const key = light("#ffe6d2", intensity, simple ? 1024 : 2048);
   key.position.set(reach * 0.9, reach * 1.7, reach * 1.2);
   key.shadow.radius = 4;
-  const sky = light("#e4f0f4", intensity * 0.62, 1024);
+  const sky = light("#f3eeea", intensity * 0.62, 1024);
   sky.position.set(-reach * 0.9, reach * 1.6, reach * 0.5);
   sky.shadow.radius = 8;
   sky.shadow.intensity = 0.3;

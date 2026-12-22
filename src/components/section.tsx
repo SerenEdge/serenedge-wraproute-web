@@ -1,15 +1,12 @@
 import type { ReactNode } from "react";
 import { container } from "./ui";
 
-export type Tone = "mist" | "mist-deep" | "lagoon" | "lagoon-deep" | "coral" | "none";
+export type Tone = "red" | "cream" | "cocoa";
 
-const tones: Record<Tone, string> = {
-  mist: "bg-mist text-ink",
-  "mist-deep": "bg-mist-deep text-ink",
-  lagoon: "on-dark bg-lagoon text-on-dark",
-  "lagoon-deep": "on-dark bg-lagoon-deep text-on-dark",
-  coral: "bg-coral text-ink",
-  none: "",
+export const tones: Record<Tone, string> = {
+  red: "on-red bg-tuk-red text-paper",
+  cream: "on-light bg-cream text-cocoa",
+  cocoa: "on-cocoa bg-cocoa text-cream",
 };
 
 type SectionProps = {
@@ -27,7 +24,7 @@ type SectionProps = {
  * Fills one screen below the nav and grows if its content needs more.
  * The container stretches, so a section can hand spare height to its visual.
  */
-export function Section({ id, tone = "mist", label, className = "", containerClassName = "", backdrop, children }: SectionProps) {
+export function Section({ id, tone = "cream", label, className = "", containerClassName = "", backdrop, children }: SectionProps) {
   return (
     <section id={id} data-section tabIndex={-1} aria-label={label} className={`relative flex min-h-[calc(100svh-var(--nav-height))] flex-col overflow-clip ${tones[tone]} ${className}`}>
       {backdrop}

@@ -17,14 +17,14 @@ export type Vehicle = {
 
 const WHITE = "#e3e8e6";
 const TUK_GREEN = "#17924f";
-const RUBBER = "#1b2321";
-const TRIM = "#202b29";
-const CHROME = "#cfd9d5";
-const LAMP = "#a9b8b4";
+const RUBBER = "#201e1d";
+const TRIM = "#282423";
+const CHROME = "#d8d5d1";
+const LAMP = "#b6b2ad";
 const AMBER = "#f08a24";
 const RED = "#c22f22";
 
-const lens = (color = "#f4f8f7") => finish(color, { roughness: 0.08, clearcoat: 1 });
+const lens = (color = "#f8f6f2") => finish(color, { roughness: 0.08, clearcoat: 1 });
 
 const ring = (yf: number, xf: number, yb: number, xb: number, half: number, rf: number, rb: number): Ring => ({ front: [xf, yf], back: [xb, yb], half, rf, rb });
 
@@ -35,8 +35,8 @@ function wheel(radius: number, width: number, spokes = 0) {
   const profile = [[0.62, -0.5], [0.9, -0.5], [1, -0.3], [1, 0.3], [0.9, 0.5], [0.62, 0.5]].map(([r, w]) => new THREE.Vector2(radius * r, width * w));
   const flat: [number, number, number] = [Math.PI / 2, 0, 0];
   group.add(mesh(new THREE.LatheGeometry(profile, round), finish(RUBBER, { roughness: 0.85, side: THREE.DoubleSide }), [0, 0, 0], flat));
-  const metal = finish("#cbd5d1", { metalness: 0.75, roughness: 0.32 });
-  const dark = finish("#27322f", { roughness: 0.7 });
+  const metal = finish("#d4d0cb", { metalness: 0.75, roughness: 0.32 });
+  const dark = finish("#2f2b29", { roughness: 0.7 });
   group.add(mesh(new THREE.TorusGeometry(radius * 0.63, radius * 0.035, lite() ? 5 : 10, round), metal, [0, 0, width * 0.46]));
   group.add(mesh(new THREE.TorusGeometry(radius * 0.63, radius * 0.035, lite() ? 5 : 10, round), metal, [0, 0, -width * 0.46]));
   if (spokes) {
@@ -74,14 +74,14 @@ function axles(group: THREE.Group, radius: number, half: number, at: number[], s
 
 /** Cuts the arch out of the panel and rolls a lip around it. */
 const arch = (pen: Pen, x: number, radius: number) => {
-  pen.line(disc(x, radius, radius * 1.21), "rgb(16 35 31 / 0.28)", 0.022);
+  pen.line(disc(x, radius, radius * 1.21), "rgb(42 18 16 / 0.28)", 0.022);
   pen.cut(disc(x, radius, radius * 1.17));
 };
 
 /** The dark tub inside an arch, so nothing shows through it. */
 function well(x: number, radius: number, inner: number, outer: number) {
   const group = new THREE.Group();
-  const liner = finish("#151c1b", { roughness: 0.95, side: THREE.DoubleSide });
+  const liner = finish("#1a1716", { roughness: 0.95, side: THREE.DoubleSide });
   const r = radius * 1.24;
   const depth = Math.abs(outer - inner);
   const roof = mesh(new THREE.CylinderGeometry(r, r, depth, 40, 1, true, Math.PI / 2, Math.PI), liner, [x, radius, (inner + outer) / 2], [Math.PI / 2, 0, 0]);
@@ -92,8 +92,8 @@ function well(x: number, radius: number, inner: number, outer: number) {
 }
 
 function plate(pen: Pen, x: number, y: number, back: boolean) {
-  pen.fill(box(x, y, 0.4, 0.13, 0.015), back ? "#f2c230" : "#f7faf8", 0.5);
-  pen.label("WR 2026", x, y, 0.085, "#10231f");
+  pen.fill(box(x, y, 0.4, 0.13, 0.015), back ? "#f2c230" : "#faf8f4", 0.5);
+  pen.label("WR 2026", x, y, 0.085, "#2a1210");
 }
 
 /** Only redraw when the wrap really changes. */
@@ -116,17 +116,17 @@ function buildTuk(detail: number): Vehicle {
   const dark = finish(TRIM, { roughness: 0.65 });
   const metal = finish(CHROME, { metalness: 0.9, roughness: 0.25 });
   const painted = finish(TUK_GREEN, { roughness: 0.36, clearcoat: 0.8 });
-  const seat = finish("#39413f", { roughness: 0.75 });
+  const seat = finish("#3f3b39", { roughness: 0.75 });
 
   // Front shell, rear tub, tent roof and the tent wall that wraps the passenger seat
   group.add(
     loft([ring(0.33, 0.7, 0.33, 0.52, 0.001, 0.001, 0.001), ring(0.34, 0.92, 0.34, 0.48, 0.52, 0.26, 0.03), ring(0.46, 1.1, 0.44, 0.47, 0.6, 0.32, 0.03), ring(0.74, 1.18, 0.74, 0.48, 0.635, 0.34, 0.03), ring(0.96, 1.13, 0.98, 0.5, 0.63, 0.28, 0.03), ring(1.05, 1.05, 1.06, 0.62, 0.61, 0.16, 0.03), ring(1.07, 1.0, 1.07, 0.72, 0.001, 0.001, 0.001)], shell, { under: 1, roof: 5 }),
-    loft([ring(0.33, -0.1, 0.33, -1.14, 0.56, 0.01, 0.12), ring(0.42, -0.1, 0.42, -1.24, 0.625, 0.01, 0.15), ring(0.9, -0.1, 0.9, -1.26, 0.64, 0.01, 0.15), ring(0.97, -0.1, 0.97, -1.25, 0.63, 0.01, 0.15)], body, { openFront: true, lining: "#26322f" }),
-    loft([ring(0.94, -0.6, 0.94, -1.275, 0.655, 0.01, 0.16), ring(1.2, -0.6, 1.2, -1.26, 0.65, 0.01, 0.17), ring(1.56, -0.56, 1.56, -1.25, 0.64, 0.01, 0.18)], tent, { openFront: true, lining: "#1a2220" }),
-    loft([ring(1.54, 0.9, 1.54, -1.25, 0.64, 0.14, 0.18), ring(1.63, 0.94, 1.63, -1.255, 0.645, 0.16, 0.19), ring(1.7, 0.88, 1.7, -1.19, 0.59, 0.24, 0.28), ring(1.75, 0.68, 1.76, -1.0, 0.4, 0.38, 0.38), ring(1.77, 0.4, 1.78, -0.7, 0.001, 0.001, 0.001)], tent, { roof: 2, lining: "#1a2220" }),
+    loft([ring(0.33, -0.1, 0.33, -1.14, 0.56, 0.01, 0.12), ring(0.42, -0.1, 0.42, -1.24, 0.625, 0.01, 0.15), ring(0.9, -0.1, 0.9, -1.26, 0.64, 0.01, 0.15), ring(0.97, -0.1, 0.97, -1.25, 0.63, 0.01, 0.15)], body, { openFront: true, lining: "#2e2a28" }),
+    loft([ring(0.94, -0.6, 0.94, -1.275, 0.655, 0.01, 0.16), ring(1.2, -0.6, 1.2, -1.26, 0.65, 0.01, 0.17), ring(1.56, -0.56, 1.56, -1.25, 0.64, 0.01, 0.18)], tent, { openFront: true, lining: "#1f1c1b" }),
+    loft([ring(1.54, 0.9, 1.54, -1.25, 0.64, 0.14, 0.18), ring(1.63, 0.94, 1.63, -1.255, 0.645, 0.16, 0.19), ring(1.7, 0.88, 1.7, -1.19, 0.59, 0.24, 0.28), ring(1.75, 0.68, 1.76, -1.0, 0.4, 0.38, 0.38), ring(1.77, 0.4, 1.78, -0.7, 0.001, 0.001, 0.001)], tent, { roof: 2, lining: "#1f1c1b" }),
   );
   // Piped seams where the tent panels are stitched
-  const piping = finish("#0d1413", { roughness: 0.8 });
+  const piping = finish("#120f0e", { roughness: 0.8 });
   for (const z of [-1, 1]) {
     group.add(rod([-0.6, 0.95, z * 0.655], [-0.56, 1.55, z * 0.645], 0.012, piping));
     group.add(rod([-1.08, 1.555, z * 0.647], [0.78, 1.555, z * 0.647], 0.01, piping));
@@ -137,7 +137,7 @@ function buildTuk(detail: number): Vehicle {
   outer.holes.push(roundedRect(1.08, 0.49, 0.09));
   const seal = roundedRect(1.09, 0.5, 0.09);
   seal.holes.push(roundedRect(1.03, 0.44, 0.07));
-  const pane = mesh(new THREE.ShapeGeometry(roundedRect(1.05, 0.46, 0.07)), finish("#c9e4e0", { roughness: 0.04, transparent: true, opacity: 0.3, side: THREE.DoubleSide }));
+  const pane = mesh(new THREE.ShapeGeometry(roundedRect(1.05, 0.46, 0.07)), finish("#e6e2dc", { roughness: 0.04, transparent: true, opacity: 0.3, side: THREE.DoubleSide }));
   pane.castShadow = false;
   const screen = new THREE.Group();
   screen.add(mesh(slab(outer, 0.09, 0.03), painted), mesh(slab(seal, 0.06, 0.01), dark, [0, 0, 0.025]), pane, rod([0.1, -0.24, 0.06], [0.24, 0.08, 0.06], 0.008, dark));
@@ -160,7 +160,7 @@ function buildTuk(detail: number): Vehicle {
   group.add(mesh(slab(roundedRect(1.24, 0.06, 0.02), 1.2, 0.015), dark, [0.14, 0.36, 0]), mesh(new THREE.BoxGeometry(0.78, 0.46, 0.92), dark, [-0.84, 0.52, 0]));
   group.add(mesh(slab(roundedRect(1.22, 0.42, 0.03), 0.04, 0.012), seat, [-0.46, 0.56, 0], [0, Math.PI / 2, 0]));
   group.add(mesh(new THREE.BoxGeometry(0.66, 0.03, 1.2), dark, [-0.78, 0.71, 0]));
-  for (let i = -5; i < 6; i += 1) group.add(mesh(new THREE.BoxGeometry(0.86, 0.012, 0.022), finish("#111817", { roughness: 0.95 }), [0.02, 0.394, i * 0.1]));
+  for (let i = -5; i < 6; i += 1) group.add(mesh(new THREE.BoxGeometry(0.86, 0.012, 0.022), finish("#151211", { roughness: 0.95 }), [0.02, 0.394, i * 0.1]));
   for (const z of [-1, 1]) group.add(well(-0.78, 0.25, z * 0.46, z * 0.6));
   group.add(mesh(slab(roundedRect(0.56, 0.16, 0.07), 1.2, 0.05), seat, [-0.72, 0.8, 0]), mesh(slab(roundedRect(0.16, 0.56, 0.07), 1.18, 0.05), seat, [-1.06, 1.08, 0], [0, 0, 0.12]));
   group.add(mesh(slab(roundedRect(0.4, 0.14, 0.06), 0.6, 0.05), seat, [0.14, 0.78, 0]), mesh(new THREE.BoxGeometry(0.3, 0.34, 0.5), dark, [0.14, 0.54, 0]));
@@ -209,7 +209,7 @@ function buildTuk(detail: number): Vehicle {
         } else {
           // Ribbed black door insert, as on the real vehicle
           pen.fill(poly([[-0.46, 0.9], [-0.14, 0.9], [-0.14, 0.52], [-0.22, 0.38], [-0.4, 0.38], [-0.46, 0.5]], 0.05), TRIM, 0.7);
-          for (let y = 0.5; y < 0.86; y += 0.085) pen.line(open([[-0.42, y], [-0.18, y]]), "#3b4745", 0.012);
+          for (let y = 0.5; y < 0.86; y += 0.085) pen.line(open([[-0.42, y], [-0.18, y]]), "#443f3d", 0.012);
           pen.line(open([[-1.2, 0.66], [-0.52, 0.66]]), "rgb(8 40 22 / 0.45)");
         }
         pen.line(open([[-0.5, 0.36], [-0.5, 0.95]]), "rgb(8 30 22 / 0.4)");
@@ -219,7 +219,7 @@ function buildTuk(detail: number): Vehicle {
         if (full) pen.art(box(0, 0.65, 1.36, 0.8, 0), art, { x: 0, y: 0, width: 0, height: 0 }, [-0.68, 0.3], 0.8);
         // Engine cover with slots
         pen.line(box(0, 0.7, 0.72, 0.46, 0.03), "rgb(8 30 22 / 0.5)", 0.012);
-        for (const x of [-0.17, 0.17]) for (let i = 0; i < 4; i += 1) pen.fill(box(x, 0.86 - i * 0.085, 0.26, 0.042, 0.02), "#17211f", 0.8);
+        for (const x of [-0.17, 0.17]) for (let i = 0; i < 4; i += 1) pen.fill(box(x, 0.86 - i * 0.085, 0.26, 0.042, 0.02), "#1e1a19", 0.8);
         plate(pen, 0, 0.515, true);
       }
     });
@@ -230,7 +230,7 @@ function buildTuk(detail: number): Vehicle {
       if (pen.face === "front") {
         // Black mask joining the lamps, then the vent
         pen.fill(poly([[-0.6, 0.93], [0.6, 0.93], [0.57, 0.7], [0.32, 0.66], [0.17, 0.5], [-0.17, 0.5], [-0.32, 0.66], [-0.57, 0.7]], 0.05), TRIM, 0.45);
-        for (let i = 0; i < 4; i += 1) pen.line(open([[-0.13 + i * 0.012, 0.67 - i * 0.034], [0.13 - i * 0.012, 0.67 - i * 0.034]]), "#4a5653", 0.011);
+        for (let i = 0; i < 4; i += 1) pen.line(open([[-0.13 + i * 0.012, 0.67 - i * 0.034], [0.13 - i * 0.012, 0.67 - i * 0.034]]), "#534e4b", 0.011);
         pen.line(open([[-0.6, 1.0], [0.6, 1.0]]), "rgb(8 30 22 / 0.4)");
       }
     });
@@ -244,18 +244,18 @@ function buildTuk(detail: number): Vehicle {
         }
         // Clear plastic quarter window
         const pane = wrapped ? box(-0.9, 1.4, 0.42, 0.22, 0.07) : poly([[-1.08, 1.08], [-0.7, 1.08], [-0.7, 1.46], [-1.04, 1.46]], 0.1);
-        pen.fill(pane, "#8fa3a0", 0.15);
-        pen.line(pane, "#0d1413", 0.018);
+        pen.fill(pane, "#a29d98", 0.15);
+        pen.line(pane, "#120f0e", 0.018);
       }
       if (pen.face === "front" && wrapped) pen.art(box(0, 1.36, 1.36, 0.88, 0), art, { x: 0, y: 0, width: 0, height: 0 }, [0, 0], 0);
       if (pen.face === "back") {
         if (wrapped) pen.art(box(0, 1.36, 1.36, 0.88, 0), art, { x: 0, y: 1.16, width: 0.98, height: 0.29 }, [0.68, 0.92], 0.8);
         const pane = wrapped ? poly([[-0.34, 1.33], [0.34, 1.33], [0.32, 1.54], [-0.32, 1.54]], 0.07) : poly([[-0.36, 1.16], [0.36, 1.16], [0.33, 1.46], [-0.33, 1.46]], 0.08);
         pen.glass(pane, 1.16, 1.54);
-        pen.line(open([[-0.66, 0.965], [0.66, 0.965]]), "rgb(8 20 18 / 0.5)", 0.012);
+        pen.line(open([[-0.66, 0.965], [0.66, 0.965]]), "rgb(20 10 9 / 0.5)", 0.012);
         for (let x = -0.6; x <= 0.61; x += 0.2) pen.fill(disc(x, 0.965, 0.012), CHROME, 0.2);
       }
-      if (side || pen.face === "back") pen.line(open([[-1.3, 1.6], [1.3, 1.6]]), wrapped ? "rgb(8 20 18 / 0.25)" : "#0f1615", 0.01);
+      if (side || pen.face === "back") pen.line(open([[-1.3, 1.6], [1.3, 1.6]]), wrapped ? "rgb(20 10 9 / 0.25)" : "#141110", 0.01);
     });
   });
 
@@ -308,20 +308,20 @@ function buildBus(detail: number): Vehicle {
       wrapBody(pen, side, coverage, art, box(0, 1.2, 5.5, 2, 0), flank, tail);
       if (side) {
         // One long run of sliding windows in a pale frame
-        pen.fill(box(-0.5, 1.42, 4.1, 0.6, 0.04), "#aebbb6", 0.3);
+        pen.fill(box(-0.5, 1.42, 4.1, 0.6, 0.04), "#bab5af", 0.3);
         for (let i = 0; i < 6; i += 1) {
           const x = -2.2 + i * 0.68;
           pen.glass(box(x, 1.42, 0.63, 0.54, 0.03), 1.14, 1.7);
-          pen.line(open([[x + 0.02, 1.16], [x + 0.02, 1.68]]), "#8c9a95", 0.014);
+          pen.line(open([[x + 0.02, 1.16], [x + 0.02, 1.68]]), "#98938e", 0.014);
         }
         pen.glass(poly([[1.72, 1.06], [2.34, 1.1], [2.2, 1.7], [1.72, 1.7]], 0.05), 1.06, 1.7);
         if (pen.face === "left") {
           // Folding passenger door on the kerb side
-          pen.fill(box(1.06, 1.03, 0.56, 1.32, 0.04), "#aebbb6", 0.3);
+          pen.fill(box(1.06, 1.03, 0.56, 1.32, 0.04), "#bab5af", 0.3);
           for (const x of [0.93, 1.19]) pen.glass(box(x, 1.03, 0.22, 1.2, 0.03), 0.43, 1.63);
         } else pen.line(poly([[1.58, 0.46], [2.36, 0.46], [2.38, 1.08], [2.22, 1.74], [1.58, 1.74]], 0.05));
         pen.fill(box(1.66, 0.94, 0.05, 0.1, 0.015), TRIM);
-        pen.line(open([[-2.7, 0.44], [2.6, 0.44]]), "rgb(16 35 31 / 0.25)");
+        pen.line(open([[-2.7, 0.44], [2.6, 0.44]]), "rgb(42 18 16 / 0.25)");
         pen.fill(box(2.52, 0.62, 0.2, 0.13, 0.03), LAMP, 0.08);
         pen.fill(box(2.44, 0.62, 0.06, 0.12, 0.02), AMBER, 0.1);
         for (const x of [1.72, -1.42]) arch(pen, x, R);
@@ -330,12 +330,12 @@ function buildBus(detail: number): Vehicle {
         pen.glass(poly([[-0.72, 1.12], [0.72, 1.12], [0.68, 1.82], [-0.68, 1.82]], 0.09), 1.12, 1.82);
         pen.fill(box(0, 0.62, 1.62, 0.17, 0.02), LAMP, 0.08);
         for (const x of [-0.62, 0.62]) for (const dx of [-0.08, 0.09]) {
-          pen.fill(disc(x + dx, 0.62, 0.066), "#64766f", 0.05);
-          pen.fill(disc(x + dx, 0.62, 0.036), "#f8fbfa", 0.05);
+          pen.fill(disc(x + dx, 0.62, 0.066), "#736d68", 0.05);
+          pen.fill(disc(x + dx, 0.62, 0.036), "#fbf9f5", 0.05);
         }
         pen.fill(box(0, 0.62, 0.84, 0.17, 0.02), TRIM, 0.4);
         for (const y of [0.585, 0.625, 0.665]) pen.line(open([[-0.39, y], [0.39, y]]), CHROME, 0.012);
-        for (const [x, w] of [[-0.46, 0.26], [0, 0.4], [0.46, 0.26]]) pen.fill(box(x, 0.41, w, 0.07, 0.03), "#111b19", 0.8);
+        for (const [x, w] of [[-0.46, 0.26], [0, 0.4], [0.46, 0.26]]) pen.fill(box(x, 0.41, w, 0.07, 0.03), "#181413", 0.8);
         pen.line(open([[-0.8, 0.51], [0.8, 0.51]]));
       }
       if (pen.face === "back") {
@@ -384,12 +384,12 @@ function buildVan(detail: number): Vehicle {
       wrapBody(pen, side, coverage, art, box(0, 1.1, 4.2, 1.9, 0), flank, tail);
       if (side) {
         pen.glass(poly([[-1.8, 1.02], [0.42, 1.02], [0.42, 1.42], [-1.72, 1.42]], 0.07), 1.02, 1.42);
-        for (const x of [-1.1, -0.3]) pen.line(open([[x, 1.04], [x, 1.4]]), "#0b1513", 0.02);
+        for (const x of [-1.1, -0.3]) pen.line(open([[x, 1.04], [x, 1.4]]), "#110d0c", 0.02);
         pen.glass(poly([[0.6, 1.02], [1.47, 1.02], [1.1, 1.42], [0.6, 1.42]], 0.05), 1.02, 1.42);
         // Front door, sliding door, its rail and a waist crease
         pen.line(poly([[0.52, 0.36], [1.02, 0.36], [1.5, 0.76], [1.58, 1.0], [1.12, 1.48], [0.52, 1.48]], 0.04));
         pen.line(poly([[-0.62, 0.36], [0.48, 0.36], [0.48, 1.48], [-0.62, 1.48]], 0.03));
-        pen.line(open([[-1.8, 0.93], [-0.62, 0.93]]), "rgb(16 35 31 / 0.5)", 0.014);
+        pen.line(open([[-1.8, 0.93], [-0.62, 0.93]]), "rgb(42 18 16 / 0.5)", 0.014);
         pen.fill(box(0.62, 0.89, 0.14, 0.04, 0.015), CHROME, 0.2);
         pen.fill(box(0.36, 0.89, 0.14, 0.04, 0.015), CHROME, 0.2);
         pen.fill(poly([[1.62, 0.83], [2.05, 0.834], [2.05, 0.607], [1.72, 0.64]], 0.03), LAMP, 0.07);
@@ -401,9 +401,9 @@ function buildVan(detail: number): Vehicle {
         // Lamps sweep in from the corners to a two-bar grille
         for (const s of [-1, 1]) {
           pen.fill(poly([[s * 0.4, 0.62], [s * 0.76, 0.6], [s * 0.76, 0.86], [s * 0.42, 0.78]], 0.03), LAMP, 0.06);
-          pen.fill(disc(s * 0.52, 0.7, 0.055), "#64766f", 0.05);
+          pen.fill(disc(s * 0.52, 0.7, 0.055), "#736d68", 0.05);
           pen.fill(disc(s * 0.52, 0.7, 0.03), "#ffffff", 0.05);
-          pen.fill(box(s * 0.6, 0.39, 0.14, 0.09, 0.03), "#111b19", 0.7);
+          pen.fill(box(s * 0.6, 0.39, 0.14, 0.09, 0.03), "#181413", 0.7);
         }
         pen.fill(box(0, 0.7, 0.76, 0.17, 0.03), TRIM, 0.4);
         pen.fill(box(0, 0.745, 0.78, 0.035, 0.015), CHROME, 0.12);
@@ -411,7 +411,7 @@ function buildVan(detail: number): Vehicle {
         pen.fill(poly([[-0.56, 0.58], [0.56, 0.58], [0.48, 0.44], [-0.48, 0.44]], 0.03), CHROME, 0.14);
         pen.fill(poly([[-0.5, 0.54], [0.5, 0.54], [0.44, 0.44], [-0.44, 0.44]], 0.02), TRIM, 0.6);
         plate(pen, 0, 0.37, false);
-        pen.line(poly([[-0.62, 0.84], [0.62, 0.84], [0.68, 0.98], [-0.68, 0.98]], 0.04), "rgb(16 35 31 / 0.28)");
+        pen.line(poly([[-0.62, 0.84], [0.62, 0.84], [0.68, 0.98], [-0.68, 0.98]], 0.04), "rgb(42 18 16 / 0.28)");
       }
       if (pen.face === "back") {
         pen.glass(poly([[-0.6, 1.06], [0.6, 1.06], [0.54, 1.46], [-0.54, 1.46]], 0.07), 1.06, 1.46);
@@ -465,9 +465,9 @@ function buildCar(detail: number): Vehicle {
         // Doors, handles, filler cap and the crease under the handles
         pen.line(poly([[0.82, 0.92], [0.8, 0.4], [0.72, 0.33], [-0.2, 0.33], [-0.2, 0.93]], 0.03));
         pen.line(poly([[-0.2, 0.93], [-0.2, 0.33], [-0.72, 0.33], [-0.86, 0.6], [-0.98, 0.94]], 0.03));
-        pen.line(open([[-1.7, 0.8], [0.9, 0.74], [1.5, 0.7]]), "rgb(16 35 31 / 0.16)", 0.016);
+        pen.line(open([[-1.7, 0.8], [0.9, 0.74], [1.5, 0.7]]), "rgb(42 18 16 / 0.16)", 0.016);
         for (const x of [-0.06, -0.72]) pen.fill(box(x, 0.835, 0.15, 0.035, 0.015), CHROME, 0.2);
-        pen.line(box(-1.32, 0.8, 0.12, 0.12, 0.02), "rgb(16 35 31 / 0.25)");
+        pen.line(box(-1.32, 0.8, 0.12, 0.12, 0.02), "rgb(42 18 16 / 0.25)");
         pen.fill(poly([[1.36, 0.73], [1.77, 0.69], [1.95, 0.685], [1.95, 0.568], [1.77, 0.569], [1.6, 0.61]], 0.02), LAMP, 0.06);
         pen.fill(poly([[-1.56, 0.86], [-1.95, 0.9], [-1.95, 0.62], [-1.74, 0.64]], 0.03), RED, 0.08);
         for (const x of [1.17, -1.14]) arch(pen, x, R);
@@ -476,13 +476,13 @@ function buildCar(detail: number): Vehicle {
         pen.glass(poly([[-0.65, 0.9], [0.65, 0.9], [0.53, 1.22], [-0.53, 1.22]], 0.05), 0.9, 1.22);
         for (const s of [-1, 1]) {
           pen.fill(poly([[s * 0.34, 0.585], [s * 0.76, 0.56], [s * 0.76, 0.72], [s * 0.36, 0.64]], 0.02), LAMP, 0.06);
-          pen.fill(disc(s * 0.5, 0.612, 0.036), "#64766f", 0.05);
+          pen.fill(disc(s * 0.5, 0.612, 0.036), "#736d68", 0.05);
           pen.fill(disc(s * 0.5, 0.612, 0.02), "#ffffff", 0.05);
           pen.fill(disc(s * 0.6, 0.36, 0.036), LAMP, 0.08);
         }
         pen.fill(box(0, 0.615, 0.74, 0.03, 0.012), CHROME, 0.12);
         pen.fill(poly([[-0.42, 0.53], [0.42, 0.53], [0.54, 0.31], [-0.54, 0.31]], 0.05), TRIM, 0.5);
-        for (const y of [0.35, 0.39, 0.43, 0.47]) pen.line(open([[-0.47, y], [0.47, y]]), "#55625f", 0.01);
+        for (const y of [0.35, 0.39, 0.43, 0.47]) pen.line(open([[-0.47, y], [0.47, y]]), "#605b57", 0.01);
         plate(pen, 0, 0.42, false);
       }
       if (pen.face === "back") {

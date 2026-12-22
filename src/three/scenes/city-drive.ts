@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { sampleBrands } from "@/lib/campaign";
 import { buildCity, LANE, PERIOD } from "../city";
-import { palette } from "../kit";
+import { onScreen, palette } from "../kit";
 import { sun } from "../light";
 import { lite } from "../quality";
 import { pause, type SceneFactory } from "../stage";
@@ -15,13 +15,13 @@ const SPEED = 6.5;
 export const cityDrive: SceneFactory<CityDriveState> = async ({ scene, camera, invalidate }) => {
   const simple = lite();
   const city = buildCity(scene, sun(scene, 20), { palms: "land", rocks: false, blocks: simple ? 2 : undefined });
-  city.hour(16.6, palette.lagoon);
+  city.hour(16.6, palette.tukRed);
 
   await pause();
   const tuk = buildVehicle("tuk");
   tuk.dress("full", sampleBrands.kalu);
   tuk.group.rotation.y = Math.PI / 2;
-  const trail = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 30), new THREE.MeshBasicMaterial({ color: palette.coral, toneMapped: false, fog: false }));
+  const trail = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 30), new THREE.MeshBasicMaterial({ color: onScreen(palette.tukRed), toneMapped: false, fog: false }));
   trail.rotation.x = -Math.PI / 2;
   scene.add(tuk.group, trail);
 

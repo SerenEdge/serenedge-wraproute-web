@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Stage } from "../scene/stage";
 import { Section } from "../section";
-import { heading } from "../ui";
+import { heading, title } from "../ui";
 
 const load = () => import("@/three/scenes/sticker-bay").then((module) => module.stickerBay);
 
@@ -45,12 +45,12 @@ export function DriversHowItWorks() {
       <div ref={root} className="mx-[calc(50%-50vw)] flex flex-1 flex-col flat:mx-0">
         <Stage load={load} state={state} draggable label={`A tuk-tuk at step ${step + 1}: ${steps[step].title}. Drag to turn it`} className="fade-floor min-h-[260px] flex-1 md:min-h-[400px] flat:min-h-[230px] lg:min-h-[360px]" />
       </div>
-      <ol className="grid border-t border-line sm:grid-cols-2 flat:grid-cols-1 lg:grid-cols-4 lg:gap-x-6">
+      <ol className="grid border-t border-sand sm:grid-cols-2 flat:grid-cols-1 lg:grid-cols-4 lg:gap-x-6">
         {steps.map((item, index) => {
           const current = index === step;
           return (
-            <li key={item.title} className="relative flex max-sm:border-b max-sm:border-line flat:border-b flat:border-line">
-              <span aria-hidden="true" className={`absolute inset-x-0 -top-px h-0.5 origin-left bg-coral transition-transform duration-500 ease-route max-lg:hidden ${index <= step ? "scale-x-100" : "scale-x-0"}`} />
+            <li key={item.title} className="relative flex max-sm:border-b max-sm:border-sand flat:border-b flat:border-sand">
+              <span aria-hidden="true" className={`absolute inset-x-0 -top-px h-1 origin-left bg-tuk-red transition-transform duration-500 ease-route max-lg:hidden ${index <= step ? "scale-x-100" : "scale-x-0"}`} />
               <button
                 type="button"
                 aria-current={current ? "step" : undefined}
@@ -60,10 +60,10 @@ export function DriversHowItWorks() {
                 }}
                 className="group flex w-full flex-col gap-1 py-3 text-left sm:py-4 flat:py-2.5"
               >
-                <span className={`font-display text-[22px] font-medium flat:text-xl transition-colors duration-150 ${current ? "text-coral-text" : "text-ink group-hover:text-coral-text"}`}>
+                <span className={`${title} text-2xl flat:text-xl transition-colors duration-150 ${current ? "text-deep-red" : "text-cocoa group-hover:text-deep-red"}`}>
                   {index + 1} {item.title}
                 </span>
-                <span className={`text-base leading-normal text-secondary lg:text-[15px] lg:leading-relaxed ${current ? "max-sm:min-h-[4.5em]" : "max-sm:hidden flat:hidden"}`}>{item.body}</span>
+                <span className={`text-base leading-normal text-clay ${current ? "max-sm:min-h-[4.5em]" : "max-sm:hidden flat:hidden"}`}>{item.body}</span>
               </button>
             </li>
           );

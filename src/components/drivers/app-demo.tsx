@@ -9,7 +9,7 @@ import { MonthScreen } from "../phone/screens/month";
 import { PhotoScreen } from "../phone/screens/photo";
 import { RegisterScreen } from "../phone/screens/register";
 import { PhoneStage } from "../scene/phone-stage";
-import { container, heading, lede } from "../ui";
+import { container, heading, lede, title } from "../ui";
 
 type Point = { spot: string; title: string; body: string };
 type Chapter = { tab: string; title: string; angle: number; points: [Point, Point, Point] };
@@ -160,7 +160,7 @@ export function AppDemo() {
   }, [vehicle, brand, index]);
 
   return (
-    <section ref={track} id="app" data-section tabIndex={-1} aria-label="The app" className="on-dark relative bg-lagoon-deep text-on-dark pinned:h-[380svh]">
+    <section ref={track} id="app" data-section tabIndex={-1} aria-label="The app" className="on-cocoa relative bg-cocoa text-cream pinned:h-[380svh]">
       <div ref={panel} className="flex flex-col overflow-clip pinned:sticky pinned:top-[var(--nav-height)] pinned:h-[calc(100svh-var(--nav-height))]">
         <div className={`${container} flex w-full flex-1 flex-col gap-3 py-8 flat:grid flat:grid-cols-2 flat:grid-rows-[auto_auto_1fr] flat:gap-x-6 lg:grid lg:min-h-0 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-10 lg:py-0`}>
           {/* A finger that only passes over on its way down the page ends in a cancel, so it does not stop the tour */}
@@ -188,7 +188,7 @@ export function AppDemo() {
           <div className="flex min-w-0 flex-col justify-center gap-8 lg:py-6">
             <div className="flex flex-col gap-3">
               <h2 className={heading}>Everything in one app</h2>
-              <p className={`${lede} text-on-dark-secondary max-lg:text-base max-lg:leading-normal`}>Find campaigns, book your fitting and see your progress. Use the phone, it works.</p>
+              <p className={`${lede} text-sand max-lg:text-base max-lg:leading-normal`}>Find campaigns, book your fitting and see your progress. Use the phone, it works.</p>
             </div>
             <div className="flex flex-col gap-2 max-lg:hidden">{list()}</div>
           </div>
@@ -206,9 +206,9 @@ export function AppDemo() {
       <ol className="grid grid-cols-5 gap-2 sm:gap-4">
         {chapters.map((item, i) => (
           <li key={item.tab}>
-            <button type="button" aria-current={i === index ? "step" : undefined} aria-label={item.title} onClick={() => show(i * POINTS)} className={`flex w-full flex-col gap-2 py-2 text-left text-[13px] font-medium transition-colors duration-150 max-lg:min-h-11 sm:text-[15px] ${i === index ? "text-on-dark" : "text-on-dark-muted hover:text-on-dark"}`}>
-              <span aria-hidden="true" className="h-0.5 w-full overflow-hidden rounded-full bg-on-dark/15">
-                <span className="block h-full origin-left bg-coral transition-transform duration-300 ease-route" style={{ transform: `scaleX(${i < index ? 1 : i > index ? 0 : (point + 1) / POINTS})` }} />
+            <button type="button" aria-current={i === index ? "step" : undefined} aria-label={item.title} onClick={() => show(i * POINTS)} className={`flex w-full flex-col gap-2 py-2 text-left text-base font-semibold transition-colors duration-150 max-lg:min-h-11 max-sm:tracking-tight ${i === index ? "text-cream" : "text-sand hover:text-cream"}`}>
+              <span aria-hidden="true" className="h-1.5 w-full overflow-hidden rounded-full bg-clay">
+                <span className="block h-full origin-left bg-tuk-red transition-transform duration-300 ease-route" style={{ transform: `scaleX(${i < index ? 1 : i > index ? 0 : (point + 1) / POINTS})` }} />
               </span>
               {item.tab}
             </button>
@@ -228,9 +228,9 @@ export function AppDemo() {
               const lit = i === index && k === point;
               return (
                 <div key={`${item.tab}-${entry.spot}`} aria-hidden={!lit} className={`col-start-1 row-start-1 flex flex-col gap-0.5 transition-opacity duration-200 ease-route ${lit ? "" : "opacity-0"}`}>
-                  <h3 className="text-sm text-on-dark-muted">{item.title}</h3>
-                  <p className="text-[17px] font-semibold text-coral">{entry.title}</p>
-                  <p className="leading-normal text-on-dark-secondary">{entry.body}</p>
+                  <h3 className="leading-snug text-sand">{item.title}</h3>
+                  <p className="font-display text-xl tracking-[-0.03em] text-cream">{entry.title}</p>
+                  <p className="leading-normal text-sand">{entry.body}</p>
                 </div>
               );
             }),
@@ -238,8 +238,8 @@ export function AppDemo() {
         </div>
         <div className="flex gap-2">
           {[["Previous point", -1, "M12 4 6 10 12 16"], ["Next point", 1, "M8 4 14 10 8 16"]].map(([label, by, path]) => (
-            <button key={label} type="button" aria-label={String(label)} disabled={step + Number(by) < 0 || step + Number(by) > LAST} onClick={() => show(step + Number(by))} className="flex size-11 items-center justify-center rounded-[10px] border border-on-dark/30 transition-colors duration-150 hover:border-on-dark/60 disabled:opacity-40">
-              <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+            <button key={label} type="button" aria-label={String(label)} disabled={step + Number(by) < 0 || step + Number(by) > LAST} onClick={() => show(step + Number(by))} className="flex size-11 items-center justify-center rounded-xl border-2 border-cream transition-colors duration-150 hover:bg-clay disabled:border-clay disabled:text-clay">
+              <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                 <path d={String(path)} />
               </svg>
             </button>
@@ -252,15 +252,16 @@ export function AppDemo() {
   function list() {
     return (
       <>
-        <h3 className="font-display text-[28px] font-medium leading-tight">{chapter.title}</h3>
+        <h3 className={`text-[32px] ${title}`}>{chapter.title}</h3>
         <ol className="flex flex-col">
           {chapter.points.map((item, i) => {
             const lit = i === point;
             return (
-              <li key={item.spot} className="border-t border-line-dark">
-                <button type="button" aria-current={lit ? "true" : undefined} onClick={() => show(index * POINTS + i)} className="flex w-full flex-col gap-1 py-3 text-left">
-                  <span className={`text-[17px] font-semibold transition-colors duration-200 ${lit ? "text-coral" : "text-on-dark"}`}>{item.title}</span>
-                  <span className={`leading-relaxed transition-colors duration-200 ${lit ? "text-on-dark-secondary" : "text-on-dark-muted"}`}>{item.body}</span>
+              <li key={item.spot} className="border-t-2 border-clay">
+                <button type="button" aria-current={lit ? "true" : undefined} onClick={() => show(index * POINTS + i)} className="relative flex w-full flex-col gap-1 py-3 text-left">
+                  <span aria-hidden="true" className={`absolute inset-x-0 -top-0.5 h-0.5 origin-left bg-tuk-red transition-transform duration-300 ease-route ${lit ? "scale-x-100" : "scale-x-0"}`} />
+                  <span className={`text-lg font-bold transition-colors duration-200 ${lit ? "text-cream" : "text-sand"}`}>{item.title}</span>
+                  <span className={`leading-normal transition-colors duration-200 ${lit ? "text-cream" : "text-sand"}`}>{item.body}</span>
                 </button>
               </li>
             );

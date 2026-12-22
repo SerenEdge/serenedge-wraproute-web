@@ -1,38 +1,36 @@
 @import "tailwindcss";
 
 @theme {
-  /* Lagoon: dark surfaces */
-  --color-lagoon: #0e3b36;
-  --color-lagoon-deep: #0a2b27;
-  --color-lagoon-raised: #16504a;
-  /* Mist: light surfaces. --color-white is the raised surface, never pure white. */
-  --color-mist: #eef3f0;
-  --color-mist-deep: #dfe8e3;
-  --color-foam: #f8fbf9;
-  --color-white: #f8fbf9;
-  --color-black: #10231f;
-  /* Coral: the one accent. Carries ink text; coral-text is for coral words on light. */
-  --color-coral: #f26a4b;
-  --color-coral-hover: #f57f64;
-  --color-coral-text: #ae3a20;
-  /* Text on light */
-  --color-ink: #10231f;
-  --color-secondary: #3f5650;
-  --color-muted: #566d66;
-  /* Text on lagoon */
-  --color-on-dark: #eef3f0;
-  --color-on-dark-secondary: #bfd3cc;
-  --color-on-dark-muted: #93b0a8;
-  /* Hairlines */
-  --color-line: rgb(16 35 31 / 0.12);
-  --color-line-dark: rgb(238 243 240 / 0.14);
+  /* Brand kit 1A, Tuk Red. Every token carries the kit's own name for the colour. */
+  /* Red leads: about 60% of the surface. Paper text on it at any size, cream only when big. */
+  --color-tuk-red: #d9231c;
+  /* Light sections, about 24% */
+  --color-cream: #fff1d6;
+  /* Footer, main buttons, chosen segments and text on light, about 16% */
+  --color-cocoa: #2a1210;
+  /* Cards, and small text on red */
+  --color-paper: #fffbf2;
+  /* Links, errors and pressed red buttons */
+  --color-deep-red: #a81610;
+  /* Tags and soft fills */
+  --color-blush: #f7c9b8;
+  /* Lines, maps, dividers, and quiet text on cocoa */
+  --color-sand: #f0ddb8;
+  /* Quiet text on cream and paper */
+  --color-clay: #6b4a42;
+  /* Money earned, nothing else */
+  --color-paid-green: #0e7a43;
+
+  /* The palette has no pure white or black */
+  --color-white: #fffbf2;
+  --color-black: #2a1210;
 
   --ease-route: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @theme inline {
-  --font-sans: var(--font-figtree), system-ui, sans-serif;
-  --font-display: var(--font-bricolage), sans-serif;
+  --font-sans: var(--font-figtree), var(--font-sinhala), var(--font-tamil), system-ui, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-sinhala), var(--font-tamil), sans-serif;
 }
 
 :root {
@@ -45,20 +43,39 @@ html {
 
 @layer base {
   body {
-    background: var(--color-mist);
-    color: var(--color-ink);
-    font-weight: 400;
+    background: var(--color-cream);
+    color: var(--color-cocoa);
+    font-weight: 500;
     line-height: normal;
     font-variant-numeric: tabular-nums;
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-ink);
+    outline: 3px solid var(--ring, var(--color-cocoa));
     outline-offset: 2px;
   }
 
-  .on-dark :focus-visible {
-    outline-color: var(--color-coral);
+  /* Each surface says what its focus ring is drawn in. A card on red goes back to on-light. */
+  .on-light {
+    --ring: var(--color-cocoa);
+  }
+
+  .on-red {
+    --ring: var(--color-paper);
+  }
+
+  .on-cocoa {
+    --ring: var(--color-cream);
+  }
+
+  ::selection {
+    background: var(--color-cocoa);
+    color: var(--color-cream);
+  }
+
+  ::placeholder {
+    color: var(--color-clay);
+    opacity: 1;
   }
 
   /* Sections receive focus after an anchor jump; they need no ring. */
@@ -68,6 +85,14 @@ html {
 
   button:not(:disabled) {
     cursor: pointer;
+  }
+}
+
+@layer components {
+  /* Bricolage is always ExtraBold */
+  .font-display {
+    font-weight: 800;
+    font-variant-numeric: proportional-nums;
   }
 }
 
@@ -104,7 +129,7 @@ html {
 
 [data-spot][data-lit] {
   border-radius: 12px;
-  outline-color: var(--color-coral);
+  outline-color: var(--color-tuk-red);
 }
 
 /* A day's route drawing itself when that day is chosen. */

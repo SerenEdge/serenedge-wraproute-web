@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { LogoMark } from "./logo";
+import { Logo } from "./logo";
 import { findVisibleById } from "./motion/smooth-scroll";
 import { buttonBase, buttonVariants, container, segment, segmentGroup } from "./ui";
 
@@ -67,7 +67,7 @@ export function SiteNav({ audience, links, cta }: SiteNavProps) {
           href={item.href}
           onClick={() => setOpen(false)}
           aria-current={item.key === audience ? "page" : undefined}
-          className={`${segment(item.key === audience)} px-3 py-1.5 text-sm inline-flex items-center max-lg:min-h-11 pointer-coarse:min-h-11 max-md:flex-1 max-md:justify-center max-md:text-base`}
+          className={`${segment(item.key === audience)} px-3 py-1 text-base inline-flex items-center max-lg:min-h-11 pointer-coarse:min-h-11 max-md:flex-1 max-md:justify-center`}
         >
           {item.label}
         </Link>
@@ -82,30 +82,30 @@ export function SiteNav({ audience, links, cta }: SiteNavProps) {
         href={link.href}
         onClick={() => setOpen(false)}
         aria-current={active === link.href ? "location" : undefined}
-        className={`${className} rounded-lg font-medium transition-colors ${
-          active === link.href ? "bg-mist-deep text-ink" : "text-secondary hover:text-ink"
+        className={`${className} font-semibold underline-offset-8 transition-colors duration-150 ${
+          active === link.href ? "underline decoration-2" : "decoration-2 hover:underline"
         }`}
       >
         {link.label}
       </a>
     ));
 
+  // The hero and the form have a main button of their own, so this one steps back
   const action = (
-    <a href="#contact" onClick={() => setOpen(false)} className={`${buttonBase} ${buttonVariants.coral} h-10 px-4 text-[15px] pointer-coarse:h-11 max-lg:h-12! max-lg:text-base`}>
+    <a href="#contact" onClick={() => setOpen(false)} className={`${buttonBase} ${(open ? active === "#contact" : active === null || active === "#contact") ? buttonVariants.outlineOnRed : buttonVariants.cocoa} h-11 rounded-xl! px-5 text-base max-lg:h-14! max-lg:rounded-2xl! max-lg:text-lg`}>
       {cta}
     </a>
   );
 
   return (
-    <nav aria-label="Main" className="sticky top-0 z-50 border-b border-line bg-mist text-ink">
-      <div className={`${container} flex h-[calc(var(--nav-height)-1px)] items-center gap-6`}>
-        <Link href="/" className="flex min-h-11 items-center gap-2">
-          <LogoMark size={28} />
-          <span className="font-display text-xl font-semibold tracking-[-0.01em]">WrapRoute</span>
+    <nav aria-label="Main" className="on-red sticky top-0 z-50 bg-tuk-red text-paper shadow-[inset_0_-1px_0_var(--color-deep-red)]">
+      <div className={`${container} flex h-[var(--nav-height)] items-center gap-6`}>
+        <Link href="/" className="flex min-h-11 items-center">
+          <Logo on="red" width={152} />
         </Link>
         <div className="hidden md:block">{switcher}</div>
         <div className="ml-auto hidden items-center gap-1 lg:flex">
-          {items("inline-flex items-center px-3 py-2 text-[15px] pointer-coarse:min-h-11")}
+          {items("inline-flex items-center px-3 py-2 text-base pointer-coarse:min-h-11")}
           <span className="ml-2">{action}</span>
         </div>
         <button
@@ -114,17 +114,17 @@ export function SiteNav({ audience, links, cta }: SiteNavProps) {
           aria-controls="mobile-menu"
           aria-label={open ? "Close menu" : "Open menu"}
           onClick={() => setOpen((value) => !value)}
-          className="ml-auto flex size-11 items-center justify-center rounded-[10px] border border-line lg:hidden"
+          className="ml-auto flex size-11 items-center justify-center rounded-xl border-2 border-paper lg:hidden"
         >
-          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
             {open ? <path d="M6 6 18 18M18 6 6 18" /> : <path d="M4 8h16M4 16h16" />}
           </svg>
         </button>
       </div>
       {open && (
-        <div id="mobile-menu" className="absolute inset-x-0 top-full flex max-h-[calc(100svh-var(--nav-height))] flex-col gap-4 overflow-y-auto border-b border-line bg-mist px-5 py-4 shadow-lg sm:px-6 lg:hidden" data-lenis-prevent>
+        <div id="mobile-menu" className="absolute inset-x-0 top-full flex max-h-[calc(100svh-var(--nav-height))] flex-col gap-4 overflow-y-auto border-b border-deep-red bg-tuk-red px-5 pb-6 pt-2 sm:px-6 lg:hidden" data-lenis-prevent>
           <div className="md:hidden">{switcher}</div>
-          <div className="flex flex-col gap-1">{items("flex min-h-11 items-center px-3 text-base")}</div>
+          <div className="flex flex-col gap-1">{items("flex min-h-11 items-center px-3 text-lg")}</div>
           {action}
         </div>
       )}

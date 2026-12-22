@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { contactShadow, ease, fitDistance, type Artwork } from "../kit";
+import { contactShadow, ease, fitDistance, palette, type Artwork } from "../kit";
 import { sun } from "../light";
 import type { SceneFactory } from "../stage";
 import { buildVehicle, type Coverage, type Vehicle, type VehicleKind } from "../vehicles";
@@ -11,7 +11,7 @@ const poses: Record<Coverage, number> = { none: -0.6, tent: 0.86, rear: 0.95, si
 
 export const turntable: SceneFactory<TurntableState> = ({ scene, camera, drag, reduced }) => {
   sun(scene, 6);
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ color: "#0a2b27", opacity: 0.36 }));
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ color: palette.cocoa, opacity: 0.36 }));
   floor.rotation.x = -Math.PI / 2;
   floor.receiveShadow = true;
   scene.add(floor);
