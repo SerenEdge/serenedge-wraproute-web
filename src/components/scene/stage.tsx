@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { lite } from "@/three/quality";
+import { Poster, type PosterImages } from "./poster";
 import type { Controller, SceneFactory, StageHandle } from "@/three/stage";
 
 type StageProps<S> = {
@@ -14,7 +15,11 @@ type StageProps<S> = {
   draggable?: boolean;
   /** Shown when 3D is not available. */
   fallback?: ReactNode;
+  /** Shown until the scene is ready. */
+  poster?: PosterImages;
   onReady?: (controller: Controller<S> | null) => void;
+  /** Builds the scene this many screens before it comes into view, when a later moment would interrupt something. */
+  ahead?: { phone: number; desktop: number };
 };
 
 let line: Promise<unknown> = Promise.resolve();
@@ -29,7 +34,7 @@ function inTurn<T>(job: () => Promise<T>) {
 }
 
 /** Mounts a 3D scene shortly before it scrolls into view. The parent sets the size. */
-export function Stage<S>({ load, state, label, className = "", draggable = false, fallback, onReady }: StageProps<S>) {
+export function Stage<S>({ load, state, label, className = "", draggable = false, fallback, poster, onReady, ahead }: StageProps<S>) {
   const host = useRef<HTMLDivElement>(null);
   const handle = useRef<StageHandle<S> | null>(null);
   const latest = useRef({ state, onReady });
@@ -40,10 +45,12 @@ export function Stage<S>({ load, state, label, className = "", draggable = false
     handle.current?.apply(state);
   });
 
+  const early = ahead ? `${ahead.phone} ${ahead.desktop}` : "";
   useEffect(() => {
     const node = host.current;
     if (!node) return;
     const simple = lite();
+    const screens = early ? Number(early.split(" ")[simple ? 0 : 1]) : 0;
     let gone = false;
     let wanted = false;
     let busy = false;
@@ -57,8 +64,10 @@ export function Stage<S>({ load, state, label, className = "", draggable = false
     const build = async () => {
       busy = true;
       try {
-        const [{ createStage }, factory] = await Promise.all([import("@/three/stage"), load()]);
+        // Take a place in line before the code arrives, so scenes are built in page order
+        const code = Promise.all([import("@/three/stage"), load()]);
         const made = await inTurn(async () => {
+          const [{ createStage }, factory] = await code;
           if (gone || !wanted) return null;
           return createStage(node, factory, latest.current.state, draggable, () => {
             // The system took the graphics memory back, so start again if the scene is still needed
@@ -86,11 +95,11 @@ export function Stage<S>({ load, state, label, className = "", draggable = false
         wanted = entries[entries.length - 1].isIntersecting;
         if (wanted && !busy && !handle.current) build();
       },
-      { rootMargin: simple ? "60% 0px" : "500px 0px" },
+      { rootMargin: screens ? `60% 0px ${screens * 100}%` : simple ? "60% 0px" : "500px 0px" },
     );
     near.observe(node);
     // Phones only keep the scenes around the one being looked at
-    const far = new IntersectionObserver((entries) => !entries[entries.length - 1].isIntersecting && handle.current && release(), { rootMargin: "100% 0px" });
+    const far = new IntersectionObserver((entries) => !entries[entries.length - 1].isIntersecting && handle.current && release(), { rootMargin: `100% 0px ${screens * 100 + 100}%` });
     if (simple) far.observe(node);
 
     return () => {
@@ -99,7 +108,7 @@ export function Stage<S>({ load, state, label, className = "", draggable = false
       far.disconnect();
       release();
     };
-  }, [load, draggable]);
+  }, [load, draggable, early]);
 
   return (
     <div
@@ -107,9 +116,10 @@ export function Stage<S>({ load, state, label, className = "", draggable = false
       role="group"
       aria-label={label}
       data-stage={status}
-      className={`relative overflow-clip transition-opacity duration-500 ease-route ${status === "waiting" ? "opacity-0" : "opacity-100"} ${draggable && status === "ready" ? "cursor-grab touch-pan-y active:cursor-grabbing" : ""} ${className}`}
+      className={`relative isolate overflow-clip transition-opacity duration-500 ease-route ${status === "waiting" && !poster ? "opacity-0" : "opacity-100"} ${draggable && status === "ready" ? "cursor-grab touch-pan-y active:cursor-grabbing" : ""} ${className}`}
     >
       {status === "failed" && fallback}
+      {poster && <Poster {...poster} shown={status === "waiting" || (status === "failed" && !fallback)} />}
     </div>
   );
 }

@@ -1,6 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import laptop from "@/assets/hero-drivers-laptop.webp";
+import tablet from "@/assets/hero-drivers-tablet.webp";
+import tall from "@/assets/hero-drivers-tall.webp";
+import wide from "@/assets/hero-drivers-wide.webp";
 import { sampleBrands } from "@/lib/campaign";
 import type { Companion } from "@/three/scenes/handset";
 import { PhoneStage } from "../scene/phone-stage";
@@ -9,6 +13,8 @@ import { Section } from "../section";
 import { buttonBase, buttonVariants, heroHeading, lede } from "../ui";
 
 const parked: Companion = { kind: "tuk", coverage: "full", art: sampleBrands.kalu, side: -1, turn: -2.55, route: true };
+
+const poster = { tall, tablet, laptop, wide, focus: "70% 50%" };
 
 export function DriversHero() {
   const [tracking, setTracking] = useState(true);
@@ -20,7 +26,7 @@ export function DriversHero() {
       tone="lagoon"
       containerClassName="pointer-events-none max-lg:flex-none flat:flex-1 flat:py-4"
       backdrop={
-        <PhoneStage label="The WrapRoute app during a drive, next to a wrapped tuk-tuk on the coast road. Drag the phone to turn it" angle={-0.56} vehicle={vehicle} className="relative min-h-[420px] flex-1 max-lg:order-last md:min-h-[560px] flat:absolute flat:inset-0 flat:min-h-0 lg:absolute lg:inset-0 lg:min-h-0">
+        <PhoneStage poster={poster} label="The WrapRoute app during a drive, next to a wrapped tuk-tuk on the coast road. Drag the phone to turn it" angle={-0.56} vehicle={vehicle} className="relative min-h-[420px] flex-1 max-lg:order-last md:min-h-[560px] flat:absolute flat:inset-0 flat:min-h-0 lg:absolute lg:inset-0 lg:min-h-0">
           {() => <DrivingScreen on={tracking} onTracking={setTracking} />}
         </PhoneStage>
       }

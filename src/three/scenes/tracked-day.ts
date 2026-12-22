@@ -3,8 +3,7 @@ import { sampleBrands } from "@/lib/campaign";
 import { buildCity, cityRoute, routeLine } from "../city";
 import { ease, palette } from "../kit";
 import { sun } from "../light";
-import { lite } from "../quality";
-import type { SceneFactory } from "../stage";
+import { pause, type SceneFactory } from "../stage";
 import { buildVehicle } from "../vehicles";
 
 export type TrackedDayState = {
@@ -20,12 +19,13 @@ const FIRST = 0.03;
 const SPAN = 0.92;
 
 /** A day of driving. The line behind the vehicle is coral where tracking was on and pale where it was off. */
-export const trackedDay: SceneFactory<TrackedDayState> = ({ scene, camera, reduced }) => {
+export const trackedDay: SceneFactory<TrackedDayState> = async ({ scene, camera, reduced }) => {
   const city = buildCity(scene, sun(scene, 24));
+  await pause();
   const route = cityRoute();
   const trail = routeLine(route, 0.6);
   scene.add(trail.line);
-  const tuk = buildVehicle("tuk", lite() ? 0.3 : 1);
+  const tuk = buildVehicle("tuk");
   tuk.dress("full", sampleBrands.kalu);
   scene.add(tuk.group);
 

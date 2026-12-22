@@ -1,6 +1,10 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
+import laptop from "@/assets/hero-brands-laptop.webp";
+import tablet from "@/assets/hero-brands-tablet.webp";
+import tall from "@/assets/hero-brands-tall.webp";
+import wide from "@/assets/hero-brands-wide.webp";
 import { Stage } from "../scene/stage";
 import { Section } from "../section";
 import { buttonBase, buttonVariants, heroHeading, lede } from "../ui";
@@ -14,6 +18,8 @@ function subscribe(onChange: () => void) {
   return () => query.removeEventListener("change", onChange);
 }
 
+const poster = { tall, tablet, laptop, wide, focus: "75% 50%" };
+
 export function BrandsHero() {
   const reduced = useSyncExternalStore(subscribe, () => window.matchMedia(QUERY).matches, () => true);
   const [choice, setChoice] = useState<boolean | null>(null);
@@ -26,7 +32,7 @@ export function BrandsHero() {
       tone="lagoon"
       backdrop={
         <div className="relative min-h-[380px] flex-1 max-lg:order-last md:min-h-[520px] flat:absolute flat:inset-0 flat:min-h-0 lg:absolute lg:inset-0 lg:min-h-0">
-          <Stage load={load} state={{ playing }} label="A wrapped tuk-tuk driving north on the Colombo coast road, sea on one side and shops on the other, leaving its route behind it as a coral line" className="absolute! inset-0" />
+          <Stage load={load} poster={poster} state={{ playing }} label="A wrapped tuk-tuk driving north on the Colombo coast road, sea on one side and shops on the other, leaving its route behind it as a coral line" className="absolute! inset-0" />
           <button
             type="button"
             onClick={() => setChoice(!playing)}

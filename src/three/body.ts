@@ -293,14 +293,23 @@ export function loft(rings: Ring[], skin: Skin, { under = 0, roof = rings.length
   const { x: [x0, x1], y: [y0, y1], half: span } = skin.bounds;
   const out = { position: [] as number[], normal: [] as number[], uv: [] as number[] };
   const geometry = new THREE.BufferGeometry();
+  const order: number[] = [];
   kinds.forEach((kind, k) => {
-    const start = out.position.length / 3;
+    const start = order.length;
+    const seen = new Map<number, number>();
     for (let row = 0; row < rows; row += 1) {
       const region = row < under * steps ? "under" : row >= roof * steps ? "roof" : null;
       for (let column = 0; column < columns; column += 1) {
         const face = faces[column];
         if ((region ?? face) !== kind || (openFront && face === "front")) continue;
         for (const i of quad(row, column)) {
+          const known = seen.get(i);
+          if (known !== undefined) {
+            order.push(known);
+            continue;
+          }
+          seen.set(i, out.position.length / 3);
+          order.push(out.position.length / 3);
           const [x, y, z] = [positions[i * 3], positions[i * 3 + 1], positions[i * 3 + 2]];
           out.position.push(x, y, z);
           out.normal.push(normals.getX(i), normals.getY(i), normals.getZ(i));
@@ -309,11 +318,12 @@ export function loft(rings: Ring[], skin: Skin, { under = 0, roof = rings.length
         }
       }
     }
-    geometry.addGroup(start, out.position.length / 3 - start, k);
+    geometry.addGroup(start, order.length - start, k);
   });
   geometry.setAttribute("position", new THREE.Float32BufferAttribute(out.position, 3));
   geometry.setAttribute("normal", new THREE.Float32BufferAttribute(out.normal, 3));
   geometry.setAttribute("uv", new THREE.Float32BufferAttribute(out.uv, 2));
+  geometry.setIndex(order);
   smooth.dispose();
 
   const group = new THREE.Group();

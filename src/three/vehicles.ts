@@ -498,12 +498,98 @@ function buildCar(detail: number): Vehicle {
 
 const builders: Record<VehicleKind, (detail: number) => Vehicle> = { tuk: buildTuk, bus: buildBus, van: buildVan, car: buildCar };
 
-/** `detail` scales the painted pictures; phones get by with less. */
-export const buildVehicle = (kind: VehicleKind, detail = lite() ? 0.6 : 1) => {
+/** Shapes and painted wraps are made once and shared by every scene on the page. */
+type Outfit = { materials: Map<THREE.Material, THREE.Material>; wearers: number };
+type Pattern = { vehicle: Vehicle; outfits: Map<string, Outfit> };
+
+const patterns = new Map<string, Pattern>();
+
+const eachMesh = (group: THREE.Object3D, visit: (mesh: THREE.Mesh) => void) => group.traverse((object) => object instanceof THREE.Mesh && visit(object));
+
+/** Paints the pattern and keeps a copy of the result for everyone who wears it. */
+function tailor({ vehicle }: Pattern, coverage: Coverage, art: Artwork): Outfit {
+  vehicle.dress(coverage, art);
+  const materials = new Map<THREE.Material, THREE.Material>();
+  const print = (texture: THREE.Texture | null) => {
+    if (!texture) return null;
+    const source = texture.image as HTMLCanvasElement;
+    const canvas = document.createElement("canvas");
+    canvas.width = source.width;
+    canvas.height = source.height;
+    canvas.getContext("2d")!.drawImage(source, 0, 0);
+    const copy = texture.clone();
+    copy.source = new THREE.TextureSource(canvas);
+    copy.needsUpdate = true;
+    copy.userData.shared = true;
+    return copy;
+  };
+  eachMesh(vehicle.group, (mesh) => {
+    for (const material of [mesh.material].flat() as THREE.MeshPhysicalMaterial[]) {
+      if (materials.has(material)) continue;
+      const copy = material.clone();
+      copy.map = print(material.map);
+      copy.roughnessMap = print(material.roughnessMap);
+      materials.set(material, copy);
+    }
+  });
+  return { materials, wearers: 0 };
+}
+
+function cutPattern(kind: VehicleKind, detail: number): Pattern {
   const vehicle = builders[kind](detail);
+  for (const wheel of vehicle.wheels) wheel.userData.wheel = true;
+  // A vehicle has a hundred small parts; on the road they are a few draw calls
   fuse(vehicle.group, vehicle.wheels);
-  return vehicle;
-};
+  eachMesh(vehicle.group, (mesh) => (mesh.geometry.userData.shared = true));
+  return { vehicle, outfits: new Map() };
+}
+
+/** `detail` scales the painted pictures; phones get by with less. */
+export function buildVehicle(kind: VehicleKind, detail = lite() ? 0.6 : 1): Vehicle {
+  const name = `${kind} ${detail}`;
+  const pattern = patterns.get(name) ?? cutPattern(kind, detail);
+  patterns.set(name, pattern);
+  const { vehicle, outfits } = pattern;
+  const group = vehicle.group.clone(true);
+  const wheels: THREE.Object3D[] = [];
+  group.traverse((object) => object.userData.wheel && wheels.push(object));
+  // A clone lists its meshes in the same order as its pattern
+  const originals: (THREE.Material | THREE.Material[])[] = [];
+  eachMesh(vehicle.group, (mesh) => originals.push(mesh.material));
+
+  let worn = "";
+  const takeOff = () => {
+    const outfit = outfits.get(worn);
+    if (!outfit || (outfit.wearers -= 1) > 0) return;
+    outfits.delete(worn);
+    for (const material of outfit.materials.values()) {
+      const { map, roughnessMap } = material as THREE.MeshPhysicalMaterial;
+      map?.dispose();
+      roughnessMap?.dispose();
+    }
+  };
+  // Called when the scene closes
+  group.userData.release = takeOff;
+  return {
+    ...vehicle,
+    group,
+    wheels,
+    dress(coverage, art) {
+      const next = [coverage, art.brand, art.line, art.fill, art.text].join();
+      if (next === worn) return;
+      const outfit = outfits.get(next) ?? tailor(pattern, coverage, art);
+      outfits.set(next, outfit);
+      outfit.wearers += 1;
+      let i = 0;
+      eachMesh(group, (mesh) => {
+        const original = originals[i++];
+        mesh.material = Array.isArray(original) ? original.map((item) => outfit.materials.get(item)!) : outfit.materials.get(original)!;
+      });
+      takeOff();
+      worn = next;
+    },
+  };
+}
 
 /** Where a tent print meets the tuk-tuk, and which way it faces. */
 export const tentRear = { position: new THREE.Vector3(-1.3, 1.3, 0), turn: -Math.PI / 2 };

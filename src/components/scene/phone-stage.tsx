@@ -4,6 +4,7 @@ import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import type { Companion, HandsetState } from "@/three/scenes/handset";
 import type { Controller } from "@/three/stage";
+import type { PosterImages } from "./poster";
 import { Stage } from "./stage";
 
 const load = () => import("@/three/scenes/handset").then((module) => module.handset);
@@ -17,12 +18,13 @@ type PhoneStageProps = {
   index?: number;
   /** Must keep its identity between renders unless something about it changes. */
   vehicle?: Companion;
+  poster?: PosterImages;
   className?: string;
   children: (index: number, capture: Capture) => ReactNode;
 };
 
 /** A solid 3D phone whose screen is live HTML. Drag the body to turn it. */
-export function PhoneStage({ label, angle, index = 0, vehicle, className, children }: PhoneStageProps) {
+export function PhoneStage({ label, angle, index = 0, vehicle, poster, className, children }: PhoneStageProps) {
   const [controller, setController] = useState<Controller<HandsetState> | null>(null);
   const screen = controller?.screen;
   const [shown, setShown] = useState(index);
@@ -54,6 +56,7 @@ export function PhoneStage({ label, angle, index = 0, vehicle, className, childr
         state={state}
         label={label}
         draggable
+        poster={poster}
         onReady={onReady}
         // Floor shadows fade out before the edge of the canvas
         className={`absolute! inset-0 ${vehicle?.route ? "" : "[mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)]"}`}

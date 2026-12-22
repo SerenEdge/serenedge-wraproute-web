@@ -86,7 +86,7 @@ export function routeLine({ points, count }: Route, width: number) {
   const colours = new THREE.Float32BufferAttribute(new Float32Array(positions.length), 3);
   geometry.setAttribute("color", colours);
   geometry.setIndex(index);
-  const line = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, toneMapped: false, fog: false, transparent: true }));
+  const line = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, toneMapped: false, fog: false, transparent: true, forceSinglePass: true }));
   line.frustumCulled = false;
   return {
     line,

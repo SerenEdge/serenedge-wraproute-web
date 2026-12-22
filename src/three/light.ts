@@ -29,7 +29,7 @@ export function studioEnvironment(renderer: THREE.WebGLRenderer) {
   panel(3, 9, 4, [-13, 4, 5], "#e8f6fa");
   panel(12, 2, 3, [-4, 6, -12]);
   const generator = new THREE.PMREMGenerator(renderer);
-  const result = generator.fromScene(scene, 0.01);
+  const result = generator.fromScene(scene);
   generator.dispose();
   scene.traverse((object) => {
     if (object instanceof THREE.Mesh) {

@@ -9,6 +9,11 @@ export function findVisibleById(id: string) {
   return Array.from(matches).find((node) => node.getClientRects().length > 0) ?? null;
 }
 
+let current: Lenis | null = null;
+
+/** Where the page will come to rest, known as soon as the wheel turns. */
+export const restingScroll = () => (current?.isScrolling === "smooth" ? current.targetScroll : window.scrollY);
+
 export function SmoothScroll() {
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -19,6 +24,7 @@ export function SmoothScroll() {
       lenis = reduced.matches
         ? null
         : new Lenis({ autoRaf: true, allowNestedScroll: true, stopInertiaOnNavigate: true });
+      current = lenis;
     }
 
     function onClick(event: MouseEvent) {
@@ -44,6 +50,7 @@ export function SmoothScroll() {
       reduced.removeEventListener("change", sync);
       document.removeEventListener("click", onClick);
       lenis?.destroy();
+      current = null;
     };
   }, []);
 

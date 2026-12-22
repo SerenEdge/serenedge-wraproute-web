@@ -4,7 +4,6 @@ import { buildCity } from "../city";
 import { contactShadow, ease, fitDistance, palette, type Artwork } from "../kit";
 import { sun } from "../light";
 import { buildPhone } from "../phone";
-import { lite } from "../quality";
 import type { SceneFactory } from "../stage";
 import { buildVehicle, type Coverage, type Vehicle, type VehicleKind } from "../vehicles";
 
@@ -51,7 +50,7 @@ function routeRibbon(y: number) {
   return new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ color: palette.coral, side: THREE.DoubleSide, toneMapped: false }));
 }
 
-export const handset: SceneFactory<HandsetState> = ({ host, scene, camera, renderer, drag, reduced, invalidate }) => {
+export const handset: SceneFactory<HandsetState> = ({ host, scene, camera, shoot, drag, reduced, invalidate }) => {
   camera.fov = 24;
   const lights = sun(scene, 7);
   const phone = buildPhone();
@@ -92,7 +91,7 @@ export const handset: SceneFactory<HandsetState> = ({ host, scene, camera, rende
   function parkVehicle(next: Companion, first: boolean) {
     let vehicle = made.get(next.kind);
     if (!vehicle) {
-      vehicle = buildVehicle(next.kind, lite() ? 0.5 : 0.8);
+      vehicle = buildVehicle(next.kind);
       vehicle.group.scale.setScalar(Math.min(1.32, 3.9 / vehicle.length));
       made.set(next.kind, vehicle);
       park.add(vehicle.group);
@@ -187,27 +186,17 @@ export const handset: SceneFactory<HandsetState> = ({ host, scene, camera, rende
     /** Photographs the parked vehicle, for the app's photo check. */
     capture() {
       if (!current) return null;
-      const size = renderer.getSize(new THREE.Vector2());
-      const ratio = renderer.getPixelRatio();
       const lens = new THREE.PerspectiveCamera(29, 248 / 240, 0.1, 200);
       const aim = park.position.clone().setY(floorY + 0.95);
       lens.position.copy(aim).add(new THREE.Vector3(-1.4 * Math.sign(park.position.x), 1.2, 8));
       lens.lookAt(aim);
       holder.visible = false;
       scene.background = new THREE.Color("#c9d9d6");
-      renderer.setPixelRatio(1);
-      renderer.setSize(744, 720, false);
-      renderer.render(scene, lens);
-      const copy = document.createElement("canvas");
-      copy.width = 744;
-      copy.height = 720;
-      copy.getContext("2d")!.drawImage(renderer.domElement, 0, 0);
+      const print = shoot(lens, 744, 720);
       holder.visible = true;
       scene.background = null;
-      renderer.setPixelRatio(ratio);
-      renderer.setSize(size.x, size.y, false);
       invalidate();
-      return copy.toDataURL("image/jpeg", 0.92);
+      return print.toDataURL("image/jpeg", 0.92);
     },
     dispose() {
       overlay.domElement.remove();

@@ -4,20 +4,21 @@ import { buildCity, LANE, PERIOD } from "../city";
 import { palette } from "../kit";
 import { sun } from "../light";
 import { lite } from "../quality";
-import type { SceneFactory } from "../stage";
-import { buildVehicle, type VehicleKind } from "../vehicles";
+import { pause, type SceneFactory } from "../stage";
+import { buildVehicle, type Vehicle, type VehicleKind } from "../vehicles";
 
 export type CityDriveState = { playing: boolean };
 
 const SPEED = 6.5;
 
 /** Following a wrapped tuk-tuk north along the coast road. The sea is the calm side, for the headline. */
-export const cityDrive: SceneFactory<CityDriveState> = ({ scene, camera, invalidate }) => {
+export const cityDrive: SceneFactory<CityDriveState> = async ({ scene, camera, invalidate }) => {
   const simple = lite();
   const city = buildCity(scene, sun(scene, 20), { palms: "land", rocks: false, blocks: simple ? 2 : undefined });
   city.hour(16.6, palette.lagoon);
 
-  const tuk = buildVehicle("tuk", simple ? 0.4 : 1);
+  await pause();
+  const tuk = buildVehicle("tuk");
   tuk.dress("full", sampleBrands.kalu);
   tuk.group.rotation.y = Math.PI / 2;
   const trail = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 30), new THREE.MeshBasicMaterial({ color: palette.coral, toneMapped: false, fog: false }));
@@ -25,13 +26,16 @@ export const cityDrive: SceneFactory<CityDriveState> = ({ scene, camera, invalid
   scene.add(tuk.group, trail);
 
   // Traffic coming the other way, spaced out over one long loop
-  const oncoming = ([["bus", "nila", 0], ["car", null, 62], ["van", "sero", 104]] as [VehicleKind, keyof typeof sampleBrands | null, number][]).map(([kind, brand, gap]) => {
+  const oncoming: { vehicle: Vehicle; gap: number }[] = [];
+  const traffic: [VehicleKind, keyof typeof sampleBrands | null, number][] = [["bus", "nila", 0], ["car", null, 62], ["van", "sero", 104]];
+  for (const [kind, brand, gap] of traffic) {
+    await pause();
     const vehicle = buildVehicle(kind, simple ? 0.25 : 0.5);
     vehicle.dress(brand ? "side" : "none", sampleBrands[brand ?? "kalu"]);
     vehicle.group.rotation.y = -Math.PI / 2;
     scene.add(vehicle.group);
-    return { vehicle, gap };
-  });
+    oncoming.push({ vehicle, gap });
+  }
 
   let playing = false;
   let gone = 34;
@@ -49,7 +53,7 @@ export const cityDrive: SceneFactory<CityDriveState> = ({ scene, camera, invalid
   }
 
   return {
-    pace: simple ? 1 / 30 : 0,
+    pace: simple ? 1 / 30 : 1 / 60,
     apply(state) {
       playing = state.playing;
       pose();

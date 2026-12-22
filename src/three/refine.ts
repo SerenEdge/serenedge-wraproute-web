@@ -13,72 +13,79 @@ const halton = (index: number, base: number) => {
 };
 
 /**
- * Averages many slightly different renders of a still scene: the sun moves within its own
- * width and the sky light comes from all over the dome. That gives soft shadows, shading in
- * the creases and clean edges, which a single real-time frame cannot.
+ * Draws scenes into a picture with enough range for light, then onto the canvas. For a still
+ * scene it averages many slightly different renders: the sun moves within its own width and
+ * the sky light comes from all over the dome. That gives soft shadows, shading in the creases
+ * and clean edges, which a single real-time frame cannot. Every stage shares the one instance,
+ * so its pictures only ever grow and a stage uses the corner it needs.
  */
 export class Refiner {
-  private readonly sampleTarget: THREE.WebGLRenderTarget;
+  readonly target: THREE.WebGLRenderTarget;
+  /** Whoever is averaging at the moment. One at a time, since there is one running total. */
+  owner: object | null = null;
   private readonly total: THREE.WebGLRenderTarget;
-  private readonly still: THREE.WebGLRenderTarget;
   private readonly add: THREE.ShaderMaterial;
   private readonly show: THREE.ShaderMaterial;
   private readonly quad: THREE.Mesh<THREE.BufferGeometry, THREE.Material>;
   private readonly flat = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   private readonly canvas = new THREE.Scene();
+  private readonly area = { value: new THREE.Vector2(1, 1) };
 
-  constructor(private readonly renderer: THREE.WebGLRenderer) {
-    const make = (samples: number) => new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples, depthBuffer: samples > 0 });
-    this.sampleTarget = make(4);
-    this.still = make(4);
+  constructor(private readonly renderer: THREE.WebGLRenderer, width: number, height: number) {
+    const make = (samples: number) => new THREE.WebGLRenderTarget(width, height, { type: THREE.HalfFloatType, samples, depthBuffer: samples > 0 });
+    this.target = make(4);
     this.total = make(0);
-    const vertexShader = "varying vec2 at; void main() { at = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }";
+    const vertexShader = "uniform vec2 area; varying vec2 at; void main() { at = uv * area; gl_Position = vec4(position.xy, 0.0, 1.0); }";
+    const plain = { depthTest: false, depthWrite: false, transparent: true, vertexShader };
     this.add = new THREE.ShaderMaterial({
-      uniforms: { map: { value: null } },
-      vertexShader,
+      ...plain,
+      uniforms: { map: { value: this.target.texture }, area: this.area },
       fragmentShader: "uniform sampler2D map; varying vec2 at; void main() { gl_FragColor = texture2D(map, at); }",
-      depthTest: false,
-      depthWrite: false,
       blending: THREE.CustomBlending,
       blendSrc: THREE.ConstantAlphaFactor,
       blendDst: THREE.OneMinusConstantAlphaFactor,
-      transparent: true,
       toneMapped: false,
     });
     this.show = new THREE.ShaderMaterial({
-      uniforms: { fine: { value: this.total.texture }, quick: { value: this.still.texture }, mixed: { value: 1 } },
-      vertexShader,
+      ...plain,
+      uniforms: { map: { value: null }, area: this.area },
       fragmentShader: `
-        uniform sampler2D fine; uniform sampler2D quick; uniform float mixed; varying vec2 at;
+        uniform sampler2D map; varying vec2 at;
         void main() {
-          vec4 c = mix(texture2D(quick, at), texture2D(fine, at), mixed);
+          vec4 c = texture2D(map, at);
           gl_FragColor = vec4(c.a > 0.0001 ? c.rgb / c.a : vec3(0.0), c.a);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
           gl_FragColor.rgb *= c.a;
         }`,
-      depthTest: false,
-      depthWrite: false,
       blending: THREE.NoBlending,
-      transparent: true,
     });
     this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.add);
     this.quad.frustumCulled = false;
     this.canvas.add(this.quad);
   }
 
-  setSize(width: number, height: number) {
-    for (const target of [this.sampleTarget, this.total, this.still]) target.setSize(width, height);
+  /** Prepares the two copying steps without holding up the page. */
+  compile() {
+    return ([[this.add, this.total], [this.show, null]] as const).map(([material, target]) => {
+      this.quad.material = material;
+      this.renderer.setRenderTarget(target);
+      const ready = this.renderer.compileAsync(this.canvas, this.flat);
+      this.renderer.setRenderTarget(null);
+      return ready;
+    });
   }
 
-  /** Keeps the current quick frame, to fade from. */
-  hold(scene: THREE.Scene, camera: THREE.PerspectiveCamera) {
-    this.renderer.setRenderTarget(this.still);
+  /** One quick frame, straight to the canvas. */
+  draw(scene: THREE.Scene, camera: THREE.PerspectiveCamera, width: number, height: number) {
+    this.fit(width, height);
+    this.renderer.setRenderTarget(this.target);
     this.renderer.render(scene, camera);
-    this.renderer.setRenderTarget(null);
+    this.put(this.target);
   }
 
-  sample(scene: THREE.Scene, camera: THREE.PerspectiveCamera, { key, sky, reach }: Lights, index: number) {
+  sample(scene: THREE.Scene, camera: THREE.PerspectiveCamera, { key, sky, reach }: Lights, index: number, width: number, height: number) {
+    this.fit(width, height);
     const i = index + 1;
     const [u, v, w] = [halton(i, 2), halton(i, 3), halton(i, 5)];
     const home = key.position.clone();
@@ -92,13 +99,12 @@ export class Refiner {
     sky.position.set(radius * Math.cos(turn), Math.sqrt(1 - radius * radius), radius * Math.sin(turn)).multiplyScalar(reach * 2.4).add(sky.target.position);
     sky.shadow.intensity = 1;
 
-    const { width, height } = this.sampleTarget;
     const e = camera.projectionMatrix.elements;
     e[8] += ((halton(i, 13) - 0.5) * 2) / width;
     e[9] += ((halton(i, 17) - 0.5) * 2) / height;
     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
 
-    this.renderer.setRenderTarget(this.sampleTarget);
+    this.renderer.setRenderTarget(this.target);
     this.renderer.render(scene, camera);
 
     camera.updateProjectionMatrix();
@@ -107,7 +113,6 @@ export class Refiner {
     sky.shadow.intensity = softness;
 
     this.quad.material = this.add;
-    this.add.uniforms.map.value = this.sampleTarget.texture;
     this.add.blendAlpha = 1 / i;
     const clears = this.renderer.autoClear;
     this.renderer.autoClear = false;
@@ -117,17 +122,34 @@ export class Refiner {
     this.renderer.autoClear = clears;
   }
 
-  /** 0 shows the quick frame, 1 the finished one. */
-  present(mixed: number) {
-    this.show.uniforms.mixed.value = mixed;
+  /** The finished average. */
+  present(width: number, height: number) {
+    // Another scene may have drawn at its own size since the last sample
+    this.fit(width, height);
+    this.put(this.total);
+  }
+
+  private put(source: THREE.WebGLRenderTarget) {
+    this.renderer.setRenderTarget(null);
+    this.show.uniforms.map.value = source.texture;
     this.quad.material = this.show;
     this.renderer.render(this.canvas, this.flat);
   }
 
-  dispose() {
-    for (const target of [this.sampleTarget, this.total, this.still]) target.dispose();
-    this.add.dispose();
-    this.show.dispose();
-    this.quad.geometry.dispose();
+  private fit(width: number, height: number) {
+    const { target, total } = this;
+    if (width > target.width || height > target.height) {
+      const [w, h] = [Math.max(width, target.width), Math.max(height, target.height)];
+      target.setSize(w, h);
+      total.setSize(w, h);
+      // Growing empties the total, so whoever was averaging starts over
+      this.owner = null;
+    }
+    for (const item of [target, total]) {
+      item.viewport.set(0, 0, width, height);
+      item.scissor.set(0, 0, width, height);
+      item.scissorTest = true;
+    }
+    this.area.value.set(width / target.width, height / target.height);
   }
 }

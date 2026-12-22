@@ -1,10 +1,9 @@
 "use client";
 
 import { memo, useEffect, useRef, useState } from "react";
-import { Stage } from "../scene/stage";
+import { restingScroll } from "../motion/smooth-scroll";
 import { container } from "../ui";
-
-const load = () => import("@/three/scenes/campaign-flight").then((module) => module.campaignFlight);
+import { CampaignFilm } from "./campaign-film";
 
 /* Sample campaign; the figures match the sample report further down. */
 const chapters: { tab: string; title: string; body: string; facts: [string, string][] }[] = [
@@ -34,7 +33,7 @@ const chapters: { tab: string; title: string; body: string; facts: [string, stri
   },
 ];
 
-/** Kept apart so that scrolling, which moves the camera every frame, only redraws the words when the chapter changes. */
+/** Kept apart so that scrolling, which moves the film every frame, only redraws the words when the chapter changes. */
 const Words = memo(function Words({ index }: { index: number }) {
   return (
     <div className="grid">
@@ -59,6 +58,8 @@ const Words = memo(function Words({ index }: { index: number }) {
 /** One campaign as a single camera move. Scrolling is the timeline. */
 export function BrandsHowItWorks() {
   const [at, setAt] = useState(0);
+  // Where the film will stop, so it can glide there in one movement
+  const [rest, setRest] = useState(0);
   const track = useRef<HTMLElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const index = Math.min(chapters.length - 1, Math.floor(at));
@@ -75,7 +76,11 @@ export function BrandsHowItWorks() {
       const offset = panel.current.getBoundingClientRect().top - node.getBoundingClientRect().top;
       const next = room > 0 ? Math.min(1, Math.max(0, offset / room)) * chapters.length : 0;
       // Without motion the view changes once per chapter instead of travelling
-      setAt(still.matches ? Math.min(chapters.length - 1, Math.floor(next)) + 0.9 : Math.round(next * 200) / 200);
+const reading = (value: number) => (still.matches ? Math.min(chapters.length - 1, Math.floor(value)) + 0.9 : Math.round(value * 200) / 200);
+      setAt(reading(next));
+      const nav = parseFloat(getComputedStyle(panel.current).top) || 0;
+      const later = nav - node.getBoundingClientRect().top + restingScroll() - window.scrollY;
+      setRest(reading(room > 0 ? Math.min(1, Math.max(0, later / room)) * chapters.length : 0));
     };
     const onScroll = () => {
       frame ||= requestAnimationFrame(read);
@@ -102,7 +107,11 @@ export function BrandsHowItWorks() {
   return (
     <section ref={track} id="how" data-section tabIndex={-1} aria-labelledby="how-title" className="relative h-[400svh] bg-mist lg:h-[460svh] text-ink">
       <div ref={panel} className="sticky top-[var(--nav-height)] flex h-[calc(100svh-var(--nav-height))] flex-col overflow-clip flat:flex-row">
-        <Stage load={load} state={{ at }} label={`A sample campaign in Colombo. ${chapters[index].title}`} className="min-h-0 flex-1 flat:min-w-0 lg:absolute! lg:inset-0" />
+        <div className="relative min-h-0 flex-1 flat:min-w-0 lg:absolute lg:inset-0">
+          <CampaignFilm at={at} rest={rest} label={`A sample campaign in Colombo. ${chapters[index].title}`} />
+          {/* Quietens the film so the words lead */}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-lagoon-deep/20" />
+        </div>
         <div className={`${container} pointer-events-none relative flex w-full flat:w-1/2 flat:items-center lg:h-full lg:items-center lg:justify-end`}>
           <div className="pointer-events-auto flex w-full flex-col gap-3 pb-3 pt-4 flat:gap-2 flat:py-2 md:gap-5 md:py-6 lg:w-[420px] lg:rounded-2xl lg:gap-6 lg:bg-mist lg:p-8">
             <h2 id="how-title" className="text-[15px] font-medium text-secondary">How a campaign works for your brand</h2>
