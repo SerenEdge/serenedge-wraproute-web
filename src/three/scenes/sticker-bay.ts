@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import { sampleBrands } from "@/lib/campaign";
-import { artwork, contactShadow, ease, finish, fitDistance, palette, roundedRect } from "../kit";
+import { wraps } from "@/lib/campaign";
+import { artwork, contactShadow, ease, finish, fitDistance, palette, roundedRect, type Artwork } from "../kit";
 import { sun } from "../light";
 import type { SceneFactory } from "../stage";
 import { buildVehicle, tentRear } from "../vehicles";
@@ -11,7 +11,7 @@ export type StickerBayState = { step: number };
 /** Rear three-quarter view, because the tent is the part being wrapped. */
 const TURN = 0.86;
 
-function sheet(art: (typeof sampleBrands)[keyof typeof sampleBrands]) {
+function sheet(art: Artwork) {
   const width = 1.3;
   const height = 0.74;
   const geometry = new THREE.PlaneGeometry(width, height, 30, 1);
@@ -48,7 +48,7 @@ export const stickerBay: SceneFactory<StickerBayState> = ({ scene, camera, drag,
 
   const table = new THREE.Group();
   const tuk = buildVehicle("tuk");
-  tuk.dress("none", sampleBrands.kalu);
+  tuk.dress("none", wraps.red);
   table.add(tuk.group, contactShadow(3.2, 2.3, 0.2));
   scene.add(table);
 
@@ -69,7 +69,7 @@ export const stickerBay: SceneFactory<StickerBayState> = ({ scene, camera, drag,
   road.add(tar, dashes);
   table.add(road);
 
-  const sheets = [sampleBrands.nila, sampleBrands.kalu, sampleBrands.sero].map(sheet);
+  const sheets = [wraps.cream, wraps.red, wraps.paper].map(sheet);
   sheets.forEach((item) => scene.add(item.group));
   const rest = [new THREE.Vector3(-1.75, 2.02, 1.2), new THREE.Vector3(-0.15, 2.12, 1.3), new THREE.Vector3(1.45, 2.02, 1.2)];
   const home = new THREE.Vector3();
@@ -118,7 +118,7 @@ export const stickerBay: SceneFactory<StickerBayState> = ({ scene, camera, drag,
       const fitted = stuck > 0.985;
       if (fitted !== dressed) {
         dressed = fitted;
-        tuk.dress(fitted ? "tent" : "none", sampleBrands.kalu);
+        tuk.dress(fitted ? "tent" : "none", wraps.red);
       }
 
       road.visible = go > 0.01;

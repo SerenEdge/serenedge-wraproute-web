@@ -14,6 +14,12 @@ let current: Lenis | null = null;
 /** Where the page will come to rest, known as soon as the wheel turns. */
 export const restingScroll = () => (current?.isScrolling === "smooth" ? current.targetScroll : window.scrollY);
 
+/** Glides back to the very top of the page, or jumps there when motion is reduced. */
+export function scrollToTop() {
+  if (current) current.scrollTo(0);
+  else window.scrollTo({ top: 0, behavior: "instant" });
+}
+
 export function SmoothScroll() {
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");

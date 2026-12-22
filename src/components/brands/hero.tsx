@@ -1,59 +1,45 @@
-"use client";
-
-import { useState, useSyncExternalStore } from "react";
-import laptop from "@/assets/hero-brands-laptop.webp";
-import tablet from "@/assets/hero-brands-tablet.webp";
-import tall from "@/assets/hero-brands-tall.webp";
-import wide from "@/assets/hero-brands-wide.webp";
-import { Stage } from "../scene/stage";
+import Image from "next/image";
+import map from "@/assets/colombo-map.svg";
+import { mapSize, routes } from "@/lib/colombo-routes";
 import { Section } from "../section";
 import { buttonBase, buttonVariants, heroHeading, lede } from "../ui";
 
-const load = () => import("@/three/scenes/city-drive").then((module) => module.cityDrive);
-
-const QUERY = "(prefers-reduced-motion: reduce)";
-function subscribe(onChange: () => void) {
-  const query = window.matchMedia(QUERY);
-  query.addEventListener("change", onChange);
-  return () => query.removeEventListener("change", onChange);
-}
-
-const poster = { tall, tablet, laptop, wide, focus: "75% 50%" };
-
 export function BrandsHero() {
-  const reduced = useSyncExternalStore(subscribe, () => window.matchMedia(QUERY).matches, () => true);
-  const [choice, setChoice] = useState<boolean | null>(null);
-  const playing = choice ?? !reduced;
-
   return (
     <Section
       label="Overview"
-      containerClassName="max-lg:flex-none flat:flex-1 flat:py-6"
       tone="red"
+      // The sea carries on under the words
+      className="bg-deep-red!"
+      containerClassName="max-lg:flex-none flat:flex-1 flat:py-6"
       backdrop={
-        <div className="relative min-h-[380px] flex-1 max-lg:order-last md:min-h-[520px] flat:absolute flat:inset-0 flat:min-h-0 lg:absolute lg:inset-0 lg:min-h-0">
-          <Stage load={load} poster={poster} state={{ playing }} label="A wrapped tuk-tuk driving north on the Colombo coast road, sea on one side and shops on the other, leaving its route behind it as a red line" className="absolute! inset-0" />
-          <button
-            type="button"
-            onClick={() => setChoice(!playing)}
-            aria-label={playing ? "Pause the drive" : "Play the drive"}
-            className="absolute bottom-4 right-4 lg:bottom-6 lg:right-6 flex size-11 items-center justify-center rounded-2xl bg-cocoa text-cream transition-colors duration-150 hover:bg-clay"
-          >
-            <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" fill="currentColor">
-              {playing ? <path d="M2 1h3v10H2z M7 1h3v10H7z" /> : <path d="M2 1l9 5-9 5z" />}
+        <div className="relative min-h-[400px] flex-1 overflow-clip max-lg:order-last max-lg:[mask-image:linear-gradient(transparent,black_72px)] md:min-h-[520px] flat:absolute flat:inset-0 flat:min-h-0 flat:[mask-image:none] lg:absolute lg:inset-0 lg:min-h-0">
+          {/* The map and its routes share one box. On wide screens it moves over with the page column. */}
+          <div className="absolute inset-0 max-lg:inset-auto max-lg:-left-[560px] max-lg:-top-6 max-lg:aspect-[1600/870] max-lg:w-[1440px] md:max-lg:-left-[640px] md:max-lg:w-[1700px] flat:left-[8%] flat:top-0 flat:w-full lg:left-[max(1vw,50vw-640px)] lg:right-[min(-1vw,640px-50vw)]">
+            <Image src={map} alt="" fill unoptimized loading="eager" fetchPriority="high" className="object-cover" />
+            <svg viewBox={`0 0 ${mapSize.width} ${mapSize.height}`} preserveAspectRatio="xMidYMid slice" role="img" aria-label="Street map of Colombo with the routes of three wrapped vehicles being drawn along its roads" className="absolute inset-0 size-full">
+              {routes.map(({ id, color, seconds, start, d }) => {
+                const pace = { animationDuration: `${seconds}s`, animationDelay: `${start}s` };
+                return (
+                  <g key={id}>
+                    <path d={d} pathLength={1} fill="none" stroke={color} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" className="route-line" style={pace} />
+                    <circle r="11" fill={color} className="route-dot" style={{ ...pace, offsetPath: `path("${d}")` }} />
+                  </g>
+                );
+              })}
             </svg>
-          </button>
+          </div>
         </div>
       }
     >
-      <div className="pointer-events-none flex max-w-[480px] flex-1 flex-col justify-center gap-4 lg:max-xl:justify-end md:max-lg:max-w-[600px] flat:max-w-[380px] flat:gap-3 lg:gap-6 lg:max-xl:max-w-[380px] [&_a]:pointer-events-auto">
-        <h1 className={`${heroHeading} flat:text-[30px]! lg:text-[clamp(44px,4.2vw,64px)]! lg:max-xl:text-[42px]!`}>Your ad on Sri Lanka&apos;s streets, and a map of where it went</h1>
-        <p className={`${lede} max-lg:leading-normal flat:text-base lg:max-w-[440px] lg:text-xl lg:max-xl:text-lg`}>
+      <div className="pointer-events-none flex max-w-[600px] flex-1 flex-col justify-center gap-4 lg:max-w-[clamp(390px,40vw,620px)] lg:gap-7 flat:max-w-[47%] flat:gap-3 [&_a]:pointer-events-auto">
+        <h1 className={`${heroHeading} text-[clamp(44px,13.4vw,84px)]! lg:text-[clamp(56px,min(6.1vw,11.4svh),96px)]! flat:text-[32px]!`}>Your ad on Sri&nbsp;Lanka&apos;s streets, and a map of where it went</h1>
+        <p className={`${lede} max-w-[26rem] max-lg:leading-normal lg:text-xl lg:max-xl:text-lg flat:text-base`}>
           We design your wrap, put it on tuk-tuks, buses, vans and cars that already drive your areas, and log every route by GPS.
         </p>
-        <div className="flex flex-wrap gap-2 pt-2 sm:gap-3 flat:pt-0">
-          <a href="#contact" className={`${buttonBase} ${buttonVariants.cocoa} h-14 px-4 text-lg max-sm:text-base sm:px-6`}>Plan a campaign</a>
-          <a href="#reports" className={`${buttonBase} ${buttonVariants.outlineOnRed} h-14 px-4 text-lg max-sm:text-base sm:px-6`}>See a sample report</a>
+        <div className="flex flex-wrap gap-2 pt-1 sm:gap-3 flat:pt-0">
+          <a href="#contact" className={`${buttonBase} ${buttonVariants.cocoa} h-14 px-4 text-lg max-sm:text-base sm:px-6 lg:max-xl:px-4 lg:max-xl:text-base flat:h-11 flat:px-4 flat:text-base`}>Plan a campaign</a>
+          <a href="#reports" className={`${buttonBase} ${buttonVariants.outlineOnRed} h-14 px-4 text-lg max-sm:text-base sm:px-6 lg:max-xl:px-4 lg:max-xl:text-base flat:h-11 flat:px-4 flat:text-base`}>See a sample report</a>
         </div>
       </div>
     </Section>

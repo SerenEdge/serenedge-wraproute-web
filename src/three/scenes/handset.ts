@@ -1,7 +1,6 @@
 import * as THREE from "three";
 import { CSS3DRenderer } from "three/addons/renderers/CSS3DRenderer.js";
-import { buildCity } from "../city";
-import { contactShadow, ease, fitDistance, onScreen, palette, type Artwork } from "../kit";
+import { contactShadow, ease, fitDistance, palette, type Artwork } from "../kit";
 import { sun } from "../light";
 import { buildPhone } from "../phone";
 import type { SceneFactory } from "../stage";
@@ -15,10 +14,6 @@ export type Companion = {
   /** Which side of the phone it stands on. */
   side: -1 | 1;
   turn: number;
-  /** Draw the route it is driving. */
-  route?: boolean;
-  /** The route is red while tracking is on and grey while it is off. */
-  tracking?: boolean;
 };
 
 export type HandsetState = {
@@ -32,27 +27,9 @@ export type HandsetState = {
 
 const REACH = 3.5;
 
-function routeRibbon(y: number) {
-  const curve = new THREE.CatmullRomCurve3([[0.6, 0.4], [-1.4, -0.1], [-3.5, 0.9], [-5.2, 2.6], [-8.5, 3.2]].map(([x, z]) => new THREE.Vector3(x, 0, z)));
-  const steps = curve.getSpacedPoints(120);
-  const positions: number[] = [];
-  const index: number[] = [];
-  steps.forEach((point, i) => {
-    const ahead = steps[Math.min(i + 1, 120)];
-    const back = steps[Math.max(i - 1, 0)];
-    const side = new THREE.Vector3(-(ahead.z - back.z), 0, ahead.x - back.x).setLength(0.1);
-    positions.push(point.x + side.x, y, point.z + side.z, point.x - side.x, y, point.z - side.z);
-    if (i < 120) index.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 2, i * 2 + 1, i * 2 + 3);
-  });
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-  geometry.setIndex(index);
-  return new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ color: onScreen(palette.tukRed), side: THREE.DoubleSide, toneMapped: false }));
-}
-
 export const handset: SceneFactory<HandsetState> = ({ host, scene, camera, shoot, drag, reduced, invalidate }) => {
   camera.fov = 24;
-  const lights = sun(scene, 7);
+  sun(scene, 7);
   const phone = buildPhone();
   const holder = new THREE.Group();
   const floorY = -phone.height / 2 - 0.02;
@@ -76,7 +53,7 @@ export const handset: SceneFactory<HandsetState> = ({ host, scene, camera, shoot
   let spins = 0;
   let awayAt: number | null = null;
   /** On an upright phone the handset fills the picture and the vehicle waits behind it, end on. */
-  const isTall = () => !!state?.vehicle && !state.vehicle.route && camera.aspect < 0.85;
+  const isTall = () => !!state?.vehicle && camera.aspect < 0.85;
   const restingTurn = (vehicle: Companion) => (isTall() ? (vehicle.turn < 0 ? -1.2 : 1.35) : vehicle.turn);
   const normal = new THREE.Vector3();
   const sight = new THREE.Vector3();
@@ -86,7 +63,6 @@ export const handset: SceneFactory<HandsetState> = ({ host, scene, camera, shoot
   const made = new Map<VehicleKind, Vehicle>();
   let current: Vehicle | null = null;
   let enter = 1;
-  let ribbon: ReturnType<typeof routeRibbon> | null = null;
 
   function parkVehicle(next: Companion, first: boolean) {
     let vehicle = made.get(next.kind);
@@ -102,20 +78,7 @@ export const handset: SceneFactory<HandsetState> = ({ host, scene, camera, shoot
       current = vehicle;
       enter = first ? 1 : 0;
     }
-    if (first) {
-      park.rotation.y = restingTurn(next);
-      if (next.route) {
-        scene.add((ribbon = routeRibbon(floorY + 0.03)));
-        // Parked on the coast road, looking out to sea
-        const { root } = buildCity(scene, lights, { palms: "none", rocks: false, shops: false });
-        root.scale.setScalar(1.32);
-        root.rotation.y = -Math.PI / 2;
-        root.position.set(0, floorY - 0.004, 2);
-        floor.visible = false;
-        scene.fog = new THREE.Fog(onScreen(palette.tukRed), 18, 90);
-      }
-    }
-    ribbon?.material.color.copy(onScreen(next.tracking === false ? "#b39c8e" : palette.tukRed));
+    if (first) park.rotation.y = restingTurn(next);
   }
 
   return {
@@ -126,6 +89,8 @@ export const handset: SceneFactory<HandsetState> = ({ host, scene, camera, shoot
         spins = next.spins;
         turn = next.angle;
       }
+      // Without a vehicle the phone is held up over a picture, so there is no floor
+      under.visible = floor.visible = !!next.vehicle;
       if (next.vehicle) parkVehicle(next.vehicle, first);
       if (next.spins !== spins) {
         const direction = next.spins > spins ? -1 : 1;
@@ -162,8 +127,7 @@ export const handset: SceneFactory<HandsetState> = ({ host, scene, camera, shoot
       }
       const beside = vehicle && camera.aspect > 0.95;
       const tall = isTall();
-      const close = vehicle?.route && !beside;
-      const distance = tall ? fitDistance(camera, 4.1, 6.9) : fitDistance(camera, vehicle ? (beside ? 8.6 : 6.7) : 4, vehicle?.route && !close ? 8 : 7.1);
+      const distance = tall ? fitDistance(camera, 4.1, 6.9) : fitDistance(camera, vehicle ? (beside ? 8.6 : 6.7) : 4, 7.1);
       const x = vehicle ? (tall ? 0.6 : beside ? 1.9 : 1.75) * vehicle.side : 0;
       camera.position.set(x, 1.5, distance);
       camera.lookAt(x, -0.12, 0);
@@ -179,9 +143,6 @@ export const handset: SceneFactory<HandsetState> = ({ host, scene, camera, shoot
     },
     resize(width, height) {
       overlay.setSize(width, height);
-      // With a road the picture fills the section, so the subject moves clear of the words
-      if (state?.vehicle?.route && (width > 900 || width > height * 1.8)) camera.setViewOffset(width, height, -width * (width > 900 ? 0.2 : 0.23), 0, width, height);
-      else camera.clearViewOffset();
     },
     /** Photographs the parked vehicle, for the app's photo check. */
     capture() {

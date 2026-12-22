@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { sampleBrands } from "@/lib/campaign";
+import { wraps } from "@/lib/campaign";
 import { buildCity, cityRoute, routeLine } from "../city";
 import { ease, onScreen, palette } from "../kit";
 import { sun } from "../light";
@@ -26,7 +26,7 @@ export const trackedDay: SceneFactory<TrackedDayState> = async ({ scene, camera,
   const trail = routeLine(route, 0.6);
   scene.add(trail.line);
   const tuk = buildVehicle("tuk");
-  tuk.dress("full", sampleBrands.kalu);
+  tuk.dress("full", wraps.red);
   scene.add(tuk.group);
 
   let state: TrackedDayState;

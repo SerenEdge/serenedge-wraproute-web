@@ -1,8 +1,7 @@
 export const site = {
   location: "Colombo, Sri Lanka",
-  // TODO: replace with the real contact details (placeholders in the design).
-  email: "[email]",
-  phone: "[phone]",
+  email: "wraproute@serenedge.com",
+  phone: "+94 70 488 8440",
 };
 
 export const vehicleTypes = [

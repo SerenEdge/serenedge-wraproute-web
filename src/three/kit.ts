@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { mergeGeometries, toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
+import { printLogo } from "./livery";
 import { lite } from "./quality";
 
 /** The brand kit, as in globals.css. */
@@ -115,8 +116,8 @@ export function fuse(group: THREE.Group, keep: THREE.Object3D[] = []) {
   return group;
 }
 
-export type Wrap = { fill: string; text: string };
-export type Artwork = Wrap & { brand: string; line: string };
+/** One WrapRoute wrap: its colour, the logo version made for that colour, and the road stripe. */
+export type Artwork = { fill: string; text: string; sticker: string; peel: string; stripe: string; dot: string };
 
 export const printFamily = () => getComputedStyle(document.documentElement).getPropertyValue("--font-bricolage").trim() || "sans-serif";
 
@@ -125,8 +126,8 @@ export function loadPrintFont() {
   return document.fonts.load(`800 48px ${printFamily()}`).catch(() => []);
 }
 
-/** The printed vinyl. `textY` moves the words clear of wheel arches. */
-export function artwork(aspect: number, art: Artwork, textY = 0.5) {
+/** A loose sheet of printed vinyl. */
+export function artwork(aspect: number, art: Artwork) {
   const canvas = document.createElement("canvas");
   canvas.height = lite() ? 512 : 1024;
   canvas.width = Math.round(canvas.height * aspect);
@@ -134,26 +135,7 @@ export function artwork(aspect: number, art: Artwork, textY = 0.5) {
   const ink = canvas.getContext("2d")!;
   ink.fillStyle = art.fill;
   ink.fillRect(0, 0, w, h);
-
-  ink.fillStyle = art.text;
-  for (const [radius, alpha] of [[1.05, 0.08], [0.76, 0.09], [0.46, 0.12]]) {
-    ink.globalAlpha = alpha;
-    ink.beginPath();
-    ink.arc(w, h, h * radius, 0, Math.PI * 2);
-    ink.fill();
-  }
-  ink.globalAlpha = 1;
-  ink.textAlign = "center";
-  ink.textBaseline = "middle";
-
-  const room = w * 0.84;
-  let size = h * 0.3;
-  ink.font = `800 ${size}px ${printFamily()}`;
-  size *= Math.min(1, room / ink.measureText(art.brand).width);
-  ink.font = `800 ${size}px ${printFamily()}`;
-  ink.fillText(art.brand, w / 2, h * textY - size * 0.22);
-  ink.font = `800 ${size * 0.4}px ${printFamily()}`;
-  ink.fillText(art.line, w / 2, h * textY + size * 0.58);
+  printLogo(ink, art, w / 2, h / 2, w * 0.8);
 
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { sampleBrands, vehicleKinds, wrapFor, type BrandId, type VehicleName } from "@/lib/campaign";
+import { vehicleKinds, wrapFor, wraps, type WrapId, type VehicleName } from "@/lib/campaign";
 import type { Companion } from "@/three/scenes/handset";
 import { CampaignScreen } from "../phone/screens/campaign";
 import { FittingScreen } from "../phone/screens/fitting";
@@ -28,10 +28,10 @@ const chapters: Chapter[] = [
   },
   {
     tab: "Choose",
-    title: "Choose the brand you carry",
+    title: "Choose the campaign you carry",
     angle: 0.38,
     points: [
-      { spot: "list", title: "You decide", body: "You only see campaigns that match your vehicle and area. Tap a brand to see it on yours." },
+      { spot: "list", title: "You decide", body: "You only see campaigns that match your vehicle and area. Tap one to see it on yours." },
       { spot: "terms", title: "Know the terms first", body: "Each one shows the wrap, how long it runs and how many places are left." },
       { spot: "action", title: "Reserve your place", body: "The sticker is held for you while you book a fitting." },
     ],
@@ -88,7 +88,7 @@ function Spotlight({ spot, children }: { spot: string; children: ReactNode }) {
 export function AppDemo() {
   const [step, setStep] = useState(0);
   const [vehicle, setVehicle] = useState<VehicleName>("Tuk-tuk");
-  const [brand, setBrand] = useState<BrandId>("kalu");
+  const [wrap, setWrap] = useState<WrapId>("red");
   const track = useRef<HTMLElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const touched = useRef(false);
@@ -153,11 +153,11 @@ export function AppDemo() {
 
   const companion = useMemo<Companion>(() => {
     const kind = vehicleKinds[vehicle];
-    const { coverage } = wrapFor(brand, vehicle);
+    const { coverage } = wrapFor(wrap, vehicle);
     // Turn whichever part is being talked about towards the visitor
     const wrapped = coverage === "tent" ? 0.92 : -0.5;
-    return { kind, coverage: index ? coverage : "none", art: sampleBrands[brand], side: 1, turn: index === 0 || index === 4 ? -0.62 : wrapped };
-  }, [vehicle, brand, index]);
+    return { kind, coverage: index ? coverage : "none", art: wraps[wrap], side: 1, turn: index === 0 || index === 4 ? -0.62 : wrapped };
+  }, [vehicle, wrap, index]);
 
   return (
     <section ref={track} id="app" data-section tabIndex={-1} aria-label="The app" className="on-cocoa relative bg-cocoa text-cream pinned:h-[380svh]">
@@ -175,8 +175,8 @@ export function AppDemo() {
                 const next = shown < chapters.length - 1 ? () => show((shown + 1) * POINTS) : undefined;
                 const screens = [
                   <RegisterScreen key="register" vehicle={vehicle} onVehicle={setVehicle} onDone={next} />,
-                  <CampaignScreen key="campaign" vehicle={vehicle} brand={brand} onBrand={setBrand} onDone={next} />,
-                  <FittingScreen key="fitting" vehicle={vehicle} brand={brand} onDone={next} />,
+                  <CampaignScreen key="campaign" vehicle={vehicle} wrap={wrap} onWrap={setWrap} onDone={next} />,
+                  <FittingScreen key="fitting" vehicle={vehicle} wrap={wrap} onDone={next} />,
                   <PhotoScreen key="photo" capture={capture} onDone={next} />,
                   <MonthScreen key="month" />,
                 ];

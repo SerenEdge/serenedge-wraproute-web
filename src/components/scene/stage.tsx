@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { lite } from "@/three/quality";
-import { Poster, type PosterImages } from "./poster";
 import type { Controller, SceneFactory, StageHandle } from "@/three/stage";
 
 type StageProps<S> = {
@@ -15,8 +14,6 @@ type StageProps<S> = {
   draggable?: boolean;
   /** Shown when 3D is not available. */
   fallback?: ReactNode;
-  /** Shown until the scene is ready. */
-  poster?: PosterImages;
   onReady?: (controller: Controller<S> | null) => void;
   /** Builds the scene this many screens before it comes into view, when a later moment would interrupt something. */
   ahead?: { phone: number; desktop: number };
@@ -34,7 +31,7 @@ function inTurn<T>(job: () => Promise<T>) {
 }
 
 /** Mounts a 3D scene shortly before it scrolls into view. The parent sets the size. */
-export function Stage<S>({ load, state, label, className = "", draggable = false, fallback, poster, onReady, ahead }: StageProps<S>) {
+export function Stage<S>({ load, state, label, className = "", draggable = false, fallback, onReady, ahead }: StageProps<S>) {
   const host = useRef<HTMLDivElement>(null);
   const handle = useRef<StageHandle<S> | null>(null);
   const latest = useRef({ state, onReady });
@@ -116,10 +113,9 @@ export function Stage<S>({ load, state, label, className = "", draggable = false
       role="group"
       aria-label={label}
       data-stage={status}
-      className={`relative isolate overflow-clip transition-opacity duration-500 ease-route ${status === "waiting" && !poster ? "opacity-0" : "opacity-100"} ${draggable && status === "ready" ? "cursor-grab touch-pan-y active:cursor-grabbing" : ""} ${className}`}
+      className={`relative isolate overflow-clip transition-opacity duration-500 ease-route ${status === "waiting" ? "opacity-0" : "opacity-100"} ${draggable && status === "ready" ? "cursor-grab touch-pan-y active:cursor-grabbing" : ""} ${className}`}
     >
       {status === "failed" && fallback}
-      {poster && <Poster {...poster} shown={status === "waiting" || (status === "failed" && !fallback)} />}
     </div>
   );
 }

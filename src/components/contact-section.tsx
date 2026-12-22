@@ -16,11 +16,13 @@ export function ContactSection({ defaultAudience, title, intro }: { defaultAudie
         <h2 className={heading}>{title}</h2>
         <p className={`${lede} max-w-[34ch]`}>{intro}</p>
         <Image src={vehicle} quality={90} alt="" sizes="(min-width: 1024px) 600px, 1px" className="my-auto hidden w-full max-w-[600px] lg:block" />
-        <p className="leading-relaxed">
-          {site.location}
-          <br />
-          {site.email} · {site.phone}
-        </p>
+        <div className="leading-relaxed">
+          <p>{site.location}</p>
+          <p className="flex flex-wrap gap-x-6 font-semibold underline-offset-4 pointer-coarse:[&>a]:py-2.5">
+            <a href={`mailto:${site.email}`} className="hover:underline">{site.email}</a>
+            <a href={`tel:${site.phone.replaceAll(" ", "")}`} className="hover:underline">{site.phone}</a>
+          </p>
+        </div>
       </div>
       <div className={`relative w-full self-center overflow-hidden ${card} rounded-br-none! max-md:pb-6`}>
         <ContactForm defaultAudience={defaultAudience} />

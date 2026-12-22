@@ -1,21 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
+import { AudienceSwitch, type Audience } from "./audience-switch";
 import { Logo } from "./logo";
-import { findVisibleById } from "./motion/smooth-scroll";
-import { buttonBase, buttonVariants, container, segment, segmentGroup } from "./ui";
+import { findVisibleById, scrollToTop } from "./motion/smooth-scroll";
+import { buttonBase, buttonVariants, container } from "./ui";
 
 type SiteNavProps = {
-  audience: "brands" | "drivers";
+  audience: Audience;
   links: { href: `#${string}`; label: string }[];
   cta: string;
 };
-
-const audiences = [
-  { key: "brands", href: "/", label: "For brands" },
-  { key: "drivers", href: "/drivers", label: "For drivers" },
-] as const;
 
 /** The id of the section crossing the middle of the screen. */
 function useActiveSection(ids: string) {
@@ -59,21 +55,16 @@ export function SiteNav({ audience, links, cta }: SiteNavProps) {
     };
   }, [open]);
 
-  const switcher = (
-    <div role="group" aria-label="Who is this for" className={`${segmentGroup} w-fit max-md:w-full`}>
-      {audiences.map((item) => (
-        <Link
-          key={item.key}
-          href={item.href}
-          onClick={() => setOpen(false)}
-          aria-current={item.key === audience ? "page" : undefined}
-          className={`${segment(item.key === audience)} px-3 py-1 text-base inline-flex items-center max-lg:min-h-11 pointer-coarse:min-h-11 max-md:flex-1 max-md:justify-center`}
-        >
-          {item.label}
-        </Link>
-      ))}
-    </div>
-  );
+  /** The logo leads to the top of the brands page. Already there, it scrolls up instead of loading the page again. */
+  const goHome = (event: MouseEvent) => {
+    setOpen(false);
+    if (audience !== "brands" || event.metaKey || event.ctrlKey || event.shiftKey) return;
+    event.preventDefault();
+    window.history.replaceState(null, "", "/");
+    scrollToTop();
+  };
+
+  const switcher = <AudienceSwitch audience={audience} onDone={() => setOpen(false)} />;
 
   const items = (className: string) =>
     links.map((link) => (
@@ -92,20 +83,20 @@ export function SiteNav({ audience, links, cta }: SiteNavProps) {
 
   // The hero and the form have a main button of their own, so this one steps back
   const action = (
-    <a href="#contact" onClick={() => setOpen(false)} className={`${buttonBase} ${(open ? active === "#contact" : active === null || active === "#contact") ? buttonVariants.outlineOnRed : buttonVariants.cocoa} h-11 rounded-xl! px-5 text-base max-lg:h-14! max-lg:rounded-2xl! max-lg:text-lg`}>
+    <a href="#contact" onClick={() => setOpen(false)} className={`${buttonBase} ${(open ? active === "#contact" : active === null || active === "#contact") ? buttonVariants.outlineOnRed : buttonVariants.cocoa} h-11 whitespace-nowrap rounded-xl! px-5 text-base lg:max-xl:px-4 max-lg:h-14! max-lg:rounded-2xl! max-lg:text-lg`}>
       {cta}
     </a>
   );
 
   return (
     <nav aria-label="Main" className="on-red sticky top-0 z-50 bg-tuk-red text-paper shadow-[inset_0_-1px_0_var(--color-deep-red)]">
-      <div className={`${container} flex h-[var(--nav-height)] items-center gap-6`}>
-        <Link href="/" className="flex min-h-11 items-center">
+      <div className={`${container} flex h-[var(--nav-height)] items-center gap-6 lg:max-xl:gap-4`}>
+        <Link href="/" onClick={goHome} className="flex min-h-11 items-center">
           <Logo on="red" width={152} />
         </Link>
         <div className="hidden md:block">{switcher}</div>
         <div className="ml-auto hidden items-center gap-1 lg:flex">
-          {items("inline-flex items-center px-3 py-2 text-base pointer-coarse:min-h-11")}
+          {items("inline-flex items-center whitespace-nowrap px-3 py-2 text-base lg:max-xl:px-2 pointer-coarse:min-h-11")}
           <span className="ml-2">{action}</span>
         </div>
         <button

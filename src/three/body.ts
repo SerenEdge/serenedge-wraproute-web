@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { finish, printFamily, type Artwork } from "./kit";
+import { printLogo, printRoad } from "./livery";
 import { lite } from "./quality";
 
 /**
@@ -53,40 +54,13 @@ export class Pen {
     this.line(path, "#141110", 0.022);
   }
 
-  /** The printed design: colour, rings growing from one corner, brand and line. */
-  art(path: Path2D, art: Artwork, box: { x: number; y: number; width: number; height: number }, corner: [number, number], reach: number) {
-    this.fill(path, art.fill, 0.36);
-    const ink = this.color;
-    ink.save();
-    ink.clip(path);
-    ink.fillStyle = art.text;
-    for (const [size, alpha] of [[1, 0.08], [0.72, 0.09], [0.44, 0.12]]) {
-      ink.globalAlpha = alpha;
-      ink.beginPath();
-      ink.arc(corner[0], corner[1], reach * size, 0, Math.PI * 2);
-      ink.fill();
-    }
-    ink.restore();
-    if (box.width) this.brand(art, box);
+  /** The WrapRoute logo, always the right way round. */
+  logo(art: Artwork, x: number, y: number, width: number) {
+    printLogo(this.color, art, x, y, width, { x: this.mirrored ? -1 : 1, y: -1 });
   }
 
-  brand(art: Artwork, { x, y, width, height }: { x: number; y: number; width: number; height: number }) {
-    const ink = this.color;
-    ink.save();
-    ink.translate(x, y);
-    // Canvas text is laid out in hundredths, because very small font sizes are clamped.
-    ink.scale(this.mirrored ? -0.01 : 0.01, -0.01);
-    ink.fillStyle = art.text;
-    ink.textAlign = "center";
-    ink.textBaseline = "middle";
-    let size = height * 62;
-    ink.font = `800 ${size}px ${printFamily()}`;
-    size *= Math.min(1, (width * 100) / ink.measureText(art.brand).width);
-    ink.font = `800 ${size}px ${printFamily()}`;
-    ink.fillText(art.brand, 0, -size * 0.24);
-    ink.font = `800 ${size * 0.4}px ${printFamily()}`;
-    ink.fillText(art.line, 0, size * 0.56);
-    ink.restore();
+  road(art: Artwork, points: [number, number][], width: number) {
+    printRoad(this.color, art, points, width);
   }
 
   label(text: string, x: number, y: number, size: number, color: string) {

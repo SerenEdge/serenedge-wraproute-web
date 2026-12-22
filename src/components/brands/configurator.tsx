@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { sampleBrands, type VehicleName } from "@/lib/campaign";
+import { wraps, type VehicleName } from "@/lib/campaign";
 import { vehicleTypes } from "@/lib/site";
 import type { TurntableState } from "@/three/scenes/turntable";
 import { Stage } from "../scene/stage";
@@ -59,7 +59,7 @@ export function Configurator() {
   const id = vehicle.coverages.includes(wanted) ? wanted : vehicle.coverages[0];
   const coverage = describe(vehicle.kind, id);
   const state = useMemo<TurntableState>(
-    () => ({ kind: vehicle.kind, coverage: id, art: sampleBrands.kalu }),
+    () => ({ kind: vehicle.kind, coverage: id, art: wraps.red }),
     [vehicle.kind, id],
   );
 
@@ -83,7 +83,7 @@ export function Configurator() {
           draggable
           // While the film above still stands at its first view
           ahead={{ phone: 2.9, desktop: 3.5 }}
-          label={`3D ${name.toLowerCase()} with a ${coverage.name.toLowerCase()} for a sample brand. Drag to turn it`}
+          label={`3D ${name.toLowerCase()} with a ${coverage.name.toLowerCase()} in WrapRoute colours. Drag to turn it`}
           className="fade-floor h-[270px] md:h-[440px] flat:row-span-2 flat:h-[260px] lg:-mx-6 lg:h-auto lg:min-h-[300px] lg:flex-1"
         />
         <div aria-live="polite" className="flex flex-col gap-2 max-lg:order-2 flat:col-start-2 lg:max-w-[16rem] lg:gap-3 lg:pointer-events-none lg:absolute lg:left-0 lg:top-4">

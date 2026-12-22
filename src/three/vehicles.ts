@@ -100,7 +100,7 @@ function plate(pen: Pen, x: number, y: number, back: boolean) {
 function once(draw: (coverage: Coverage, art: Artwork) => void) {
   let last = "";
   return (coverage: Coverage, art: Artwork) => {
-    const key = [coverage, art.fill, art.brand].join();
+    const key = [coverage, art.fill].join();
     if (key === last) return;
     last = key;
     draw(coverage, art);
@@ -200,12 +200,13 @@ function buildTuk(detail: number): Vehicle {
   const dress = once((coverage, art) => {
     const full = coverage === "full";
     const base = full ? art.fill : TUK_GREEN;
-    painted.color.set(base);
+    // Bumper, mudguards and screen frame stay dark under a full wrap, as on the real vehicle
+    painted.color.set(full ? "#1d0f0d" : base);
 
     body.paint(base, (pen, side) => {
       if (side) {
         if (full) {
-          pen.art(box(-0.68, 0.65, 1.3, 0.8, 0), art, { x: -0.64, y: 0.75, width: 0.94, height: 0.3 }, [-1.3, 0.3], 0.7);
+          pen.logo(art, -0.63, 0.765, 0.9);
         } else {
           // Ribbed black door insert, as on the real vehicle
           pen.fill(poly([[-0.46, 0.9], [-0.14, 0.9], [-0.14, 0.52], [-0.22, 0.38], [-0.4, 0.38], [-0.46, 0.5]], 0.05), TRIM, 0.7);
@@ -216,7 +217,6 @@ function buildTuk(detail: number): Vehicle {
         pen.cut(disc(-0.78, 0.25, 0.3));
       }
       if (pen.face === "back") {
-        if (full) pen.art(box(0, 0.65, 1.36, 0.8, 0), art, { x: 0, y: 0, width: 0, height: 0 }, [-0.68, 0.3], 0.8);
         // Engine cover with slots
         pen.line(box(0, 0.7, 0.72, 0.46, 0.03), "rgb(8 30 22 / 0.5)", 0.012);
         for (const x of [-0.17, 0.17]) for (let i = 0; i < 4; i += 1) pen.fill(box(x, 0.86 - i * 0.085, 0.26, 0.042, 0.02), "#1e1a19", 0.8);
@@ -224,8 +224,7 @@ function buildTuk(detail: number): Vehicle {
       }
     });
 
-    shell.paint(base, (pen, side) => {
-      if (side && full) pen.art(box(0.85, 0.7, 0.9, 0.9, 0), art, { x: 0, y: 0, width: 0, height: 0 }, [0.5, 0.3], 0.62);
+    shell.paint(base, (pen) => {
       if (pen.face === "back") pen.fill(box(0, 0.7, 1.4, 0.8, 0), TRIM, 0.7);
       if (pen.face === "front") {
         // Black mask joining the lamps, then the vent
@@ -237,38 +236,36 @@ function buildTuk(detail: number): Vehicle {
 
     const wrapped = coverage === "tent" || full;
     tent.paint(wrapped ? art.fill : "#222b2a", (pen, side) => {
-      if (side) {
-        if (wrapped) {
-          pen.art(box(-0.15, 1.36, 2.3, 0.88, 0), art, { x: 0.14, y: 1.64, width: 1.2, height: 0.13 }, [-1.3, 0.92], 0.8);
-          if (pen.face) pen.brand(art, { x: -0.92, y: 1.13, width: 0.5, height: 0.26 });
-        }
-        // Clear plastic quarter window
-        const pane = wrapped ? box(-0.9, 1.4, 0.42, 0.22, 0.07) : poly([[-1.08, 1.08], [-0.7, 1.08], [-0.7, 1.46], [-1.04, 1.46]], 0.1);
-        pen.fill(pane, "#a29d98", 0.15);
-        pen.line(pane, "#120f0e", 0.018);
-      }
-      if (pen.face === "front" && wrapped) pen.art(box(0, 1.36, 1.36, 0.88, 0), art, { x: 0, y: 0, width: 0, height: 0 }, [0, 0], 0);
+      // The tent has a window at the back only
+      if (side && wrapped) pen.road(art, [[1.05, 1.632], [-0.76, 1.632], [-0.76, 1.13], [-1.05, 1.13]], 0.115);
+      if (pen.face === "front" && wrapped) pen.logo(art, 0, 1.664, 0.42);
       if (pen.face === "back") {
-        if (wrapped) pen.art(box(0, 1.36, 1.36, 0.88, 0), art, { x: 0, y: 1.16, width: 0.98, height: 0.29 }, [0.68, 0.92], 0.8);
-        const pane = wrapped ? poly([[-0.34, 1.33], [0.34, 1.33], [0.32, 1.54], [-0.32, 1.54]], 0.07) : poly([[-0.36, 1.16], [0.36, 1.16], [0.33, 1.46], [-0.33, 1.46]], 0.08);
+        if (wrapped) pen.logo(art, 0, 1.145, 0.96);
+        const pane = wrapped ? poly([[-0.37, 1.29], [0.37, 1.29], [0.345, 1.53], [-0.345, 1.53]], 0.07) : poly([[-0.36, 1.16], [0.36, 1.16], [0.33, 1.46], [-0.33, 1.46]], 0.08);
         pen.glass(pane, 1.16, 1.54);
         pen.line(open([[-0.66, 0.965], [0.66, 0.965]]), "rgb(20 10 9 / 0.5)", 0.012);
         for (let x = -0.6; x <= 0.61; x += 0.2) pen.fill(disc(x, 0.965, 0.012), CHROME, 0.2);
       }
-      if (side || pen.face === "back") pen.line(open([[-1.3, 1.6], [1.3, 1.6]]), wrapped ? "rgb(20 10 9 / 0.25)" : "#141110", 0.01);
+      if (!wrapped && (side || pen.face === "back")) pen.line(open([[-1.3, 1.6], [1.3, 1.6]]), "#141110", 0.01);
     });
   });
 
   return { group, wheels, length: 2.65, height: 1.78, dress };
 }
 
-type Shape = { side: Path2D; text: { x: number; y: number; width: number; height: number }; reach: number };
+type Shape = {
+  side: Path2D;
+  logo: { x: number; y: number; width: number };
+  /** Runs over the glass as printed film, so it is painted after the windows. */
+  road?: { points: [number, number][]; width: number };
+};
 
-/** The wrap shared by closed bodies: rear panel, side panels or everything. Returns the base colour. */
-function wrapBody(pen: Pen, side: boolean, coverage: Coverage, art: Artwork, whole: Path2D, flank: Shape, tail: Shape) {
+/** The wrap shared by closed bodies: rear panel, side panels or everything. */
+function wrapBody(pen: Pen, side: boolean, coverage: Coverage, art: Artwork, flank: Shape, tail: Shape) {
   const here = side ? flank : pen.face === "back" ? tail : null;
-  if (coverage === "full") pen.art(whole, art, here?.text ?? { x: 0, y: 0, width: 0, height: 0 }, side ? [-1.4, 0.2] : [0.8, 0.2], side ? 1.9 : 1.1);
-  else if (here && coverage === (side ? "side" : "rear")) pen.art(here.side, art, here.text, side ? [-1.6, 0.2] : [0.7, 0.3], here.reach);
+  if (!here || (coverage !== "full" && coverage !== (side ? "side" : "rear"))) return;
+  if (coverage !== "full") pen.fill(here.side, art.fill, 0.36);
+  pen.logo(art, here.logo.x, here.logo.y, here.logo.width);
 }
 
 /** Midi coach: tall glass, crowned roof, wide lamps either side of a slim grille. */
@@ -301,11 +298,11 @@ function buildBus(detail: number): Vehicle {
   }
   group.add(mesh(slab(roundedRect(0.26, 0.05, 0.015), 0.04, 0.01), lens(RED), [-2.585, 1.9, 0], [0, -Math.PI / 2, 0]));
 
-  const flank: Shape = { side: box(-0.95, 0.76, 3.3, 0.58, 0.05), text: { x: -0.42, y: 0.79, width: 1.5, height: 0.42 }, reach: 1.7 };
-  const tail: Shape = { side: box(0, 0.76, 1.06, 0.48, 0.04), text: { x: 0, y: 0.76, width: 0.88, height: 0.34 }, reach: 0.8 };
+  const flank: Shape = { side: box(-0.95, 0.76, 3.3, 0.58, 0.05), logo: { x: -0.18, y: 0.78, width: 1.5 }, road: { points: [[2.5, 1.86], [-2.2, 1.86], [-2.2, 0.62]], width: 0.13 } };
+  const tail: Shape = { side: box(0, 0.76, 1.06, 0.48, 0.04), logo: { x: 0, y: 0.79, width: 0.98 } };
   const dress = once((coverage, art) => {
     skin.paint(coverage === "full" ? art.fill : WHITE, (pen, side) => {
-      wrapBody(pen, side, coverage, art, box(0, 1.2, 5.5, 2, 0), flank, tail);
+      wrapBody(pen, side, coverage, art, flank, tail);
       if (side) {
         // One long run of sliding windows in a pale frame
         pen.fill(box(-0.5, 1.42, 4.1, 0.6, 0.04), "#bab5af", 0.3);
@@ -324,6 +321,7 @@ function buildBus(detail: number): Vehicle {
         pen.line(open([[-2.7, 0.44], [2.6, 0.44]]), "rgb(42 18 16 / 0.25)");
         pen.fill(box(2.52, 0.62, 0.2, 0.13, 0.03), LAMP, 0.08);
         pen.fill(box(2.44, 0.62, 0.06, 0.12, 0.02), AMBER, 0.1);
+        if (coverage === "full" && flank.road) pen.road(art, flank.road.points, flank.road.width);
         for (const x of [1.72, -1.42]) arch(pen, x, R);
       }
       if (pen.face === "front") {
@@ -377,11 +375,11 @@ function buildVan(detail: number): Vehicle {
     group.add(rod([1.68, 1.045, z * 0.04], [1.55, 1.15, z * 0.4], 0.008, dark));
     group.add(mesh(slab(roundedRect(0.09, 0.4, 0.02), 0.03, 0.01), lens(RED), [-1.955, 0.86, z * 0.685], [0, -Math.PI / 2 + z * 0.5, 0]));
   }
-  const flank: Shape = { side: box(-0.68, 0.68, 2.44, 0.52, 0.05), text: { x: -0.2, y: 0.71, width: 1.24, height: 0.38 }, reach: 1.4 };
-  const tail: Shape = { side: box(0, 0.76, 1.0, 0.4, 0.04), text: { x: 0, y: 0.76, width: 0.84, height: 0.28 }, reach: 0.7 };
+  const flank: Shape = { side: box(-0.68, 0.68, 2.44, 0.52, 0.05), logo: { x: -0.2, y: 0.69, width: 1.22 }, road: { points: [[1.3, 1.56], [-1.72, 1.56], [-1.72, 0.62]], width: 0.11 } };
+  const tail: Shape = { side: box(0, 0.76, 1.0, 0.4, 0.04), logo: { x: 0, y: 0.77, width: 0.92 } };
   const dress = once((coverage, art) => {
     skin.paint(coverage === "full" ? art.fill : WHITE, (pen, side) => {
-      wrapBody(pen, side, coverage, art, box(0, 1.1, 4.2, 1.9, 0), flank, tail);
+      wrapBody(pen, side, coverage, art, flank, tail);
       if (side) {
         pen.glass(poly([[-1.8, 1.02], [0.42, 1.02], [0.42, 1.42], [-1.72, 1.42]], 0.07), 1.02, 1.42);
         for (const x of [-1.1, -0.3]) pen.line(open([[x, 1.04], [x, 1.4]]), "#110d0c", 0.02);
@@ -394,6 +392,7 @@ function buildVan(detail: number): Vehicle {
         pen.fill(box(0.36, 0.89, 0.14, 0.04, 0.015), CHROME, 0.2);
         pen.fill(poly([[1.62, 0.83], [2.05, 0.834], [2.05, 0.607], [1.72, 0.64]], 0.03), LAMP, 0.07);
         pen.fill(poly([[1.64, 0.82], [1.76, 0.82], [1.78, 0.65], [1.72, 0.66]], 0.02), AMBER, 0.1);
+        if (coverage === "full" && flank.road) pen.road(art, flank.road.points, flank.road.width);
         for (const x of [1.3, -1.28]) arch(pen, x, R);
       }
       if (pen.face === "front") {
@@ -451,13 +450,13 @@ function buildCar(detail: number): Vehicle {
     group.add(rod([0.68, 0.93, z * 0.66], [0.68, 0.96, z * 0.76], 0.02, dark));
     group.add(mesh(slab(roundedRect(0.18, 0.11, 0.05), 0.11, 0.04), painted, [0.68, 0.985, z * 0.81], [0, Math.PI / 2, 0]));
   }
-  const flank: Shape = { side: box(-0.02, 0.6, 1.62, 0.46, 0.05), text: { x: -0.02, y: 0.58, width: 1.1, height: 0.3 }, reach: 1.0 };
-  const tail: Shape = { side: box(0, 0.75, 0.84, 0.24, 0.03), text: { x: 0, y: 0.75, width: 0.74, height: 0.2 }, reach: 0.6 };
+  const flank: Shape = { side: box(-0.02, 0.6, 1.62, 0.46, 0.05), logo: { x: -0.02, y: 0.61, width: 1.34 }, road: { points: [[-0.72, 0.39], [0.66, 0.39]], width: 0.08 } };
+  const tail: Shape = { side: box(0, 0.75, 0.84, 0.24, 0.03), logo: { x: 0, y: 0.75, width: 0.76 } };
   const dress = once((coverage, art) => {
     const base = coverage === "full" ? art.fill : WHITE;
     painted.color.set(base);
     skin.paint(base, (pen, side) => {
-      wrapBody(pen, side, coverage, art, box(0, 0.77, 4, 1.4, 0), flank, tail);
+      wrapBody(pen, side, coverage, art, flank, tail);
       if (side) {
         pen.glass(poly([[0.76, 0.95], [0.24, 1.2], [-0.16, 1.21], [-0.16, 0.95]], 0.03), 0.95, 1.21);
         pen.glass(poly([[-0.23, 0.95], [-0.23, 1.21], [-0.68, 1.2], [-0.82, 1.14], [-0.92, 0.97]], 0.03), 0.95, 1.21);
@@ -470,6 +469,7 @@ function buildCar(detail: number): Vehicle {
         pen.line(box(-1.32, 0.8, 0.12, 0.12, 0.02), "rgb(42 18 16 / 0.25)");
         pen.fill(poly([[1.36, 0.73], [1.77, 0.69], [1.95, 0.685], [1.95, 0.568], [1.77, 0.569], [1.6, 0.61]], 0.02), LAMP, 0.06);
         pen.fill(poly([[-1.56, 0.86], [-1.95, 0.9], [-1.95, 0.62], [-1.74, 0.64]], 0.03), RED, 0.08);
+        if (coverage === "full" && flank.road) pen.road(art, flank.road.points, flank.road.width);
         for (const x of [1.17, -1.14]) arch(pen, x, R);
       }
       if (pen.face === "front") {
@@ -575,7 +575,7 @@ export function buildVehicle(kind: VehicleKind, detail = lite() ? 0.6 : 1): Vehi
     group,
     wheels,
     dress(coverage, art) {
-      const next = [coverage, art.brand, art.line, art.fill, art.text].join();
+      const next = [coverage, art.fill].join();
       if (next === worn) return;
       const outfit = outfits.get(next) ?? tailor(pattern, coverage, art);
       outfits.set(next, outfit);

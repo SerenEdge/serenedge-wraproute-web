@@ -132,15 +132,51 @@ html {
   outline-color: var(--color-tuk-red);
 }
 
-/* A day's route drawing itself when that day is chosen. */
+/* A day's streets fading in when that day is chosen. */
 @media (prefers-reduced-motion: no-preference) {
-  .route-draw {
-    animation: route-draw 0.9s var(--ease-route);
+  .day-fade {
+    animation: day-fade 0.35s var(--ease-route);
   }
 }
 
-@keyframes route-draw {
+@keyframes day-fade {
   from {
-    stroke-dashoffset: 1;
+    opacity: 0;
   }
+}
+
+/* Heroes: a route drawn along the map with its vehicle at the tip, and the road that rolls while tracking is on */
+@media (prefers-reduced-motion: no-preference) {
+  .route-line {
+    stroke-dasharray: 1;
+    animation: route-line linear infinite;
+  }
+
+  .route-dot {
+    animation: route-dot linear infinite;
+  }
+
+  .road-dash {
+    animation: road-dash 1.6s linear infinite;
+  }
+
+  .is-paused :is(.route-line, .route-dot, .road-dash) {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes route-line {
+  0% { stroke-dashoffset: 1; }
+  82%, 95% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+
+@keyframes route-dot {
+  0% { offset-distance: 0%; }
+  82%, 95% { offset-distance: 100%; opacity: 1; }
+  100% { offset-distance: 100%; opacity: 0; }
+}
+
+@keyframes road-dash {
+  to { stroke-dashoffset: -72; }
 }

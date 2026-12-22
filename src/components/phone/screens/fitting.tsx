@@ -1,7 +1,8 @@
 "use client";
 
 import { useId, useState } from "react";
-import { sampleBrands, wrapFor, type BrandId, type VehicleName } from "@/lib/campaign";
+import { wraps, wrapFor, type WrapId, type VehicleName } from "@/lib/campaign";
+import { Logo } from "../../logo";
 import { AppScreen, Choice, Confirmation, primaryButton } from "./shared";
 
 const slots = [
@@ -13,10 +14,10 @@ const slots = [
   { value: "Wed 14:00" },
 ];
 
-type FittingScreenProps = { vehicle: VehicleName; brand: BrandId; onDone?: () => void };
+type FittingScreenProps = { vehicle: VehicleName; wrap: WrapId; onDone?: () => void };
 
-export function FittingScreen({ vehicle, brand, onDone }: FittingScreenProps) {
-  const art = sampleBrands[brand];
+export function FittingScreen({ vehicle, wrap, onDone }: FittingScreenProps) {
+  const art = wraps[wrap];
   const id = useId();
   const [slot, setSlot] = useState("Mon 11:00");
   const [booked, setBooked] = useState(false);
@@ -34,9 +35,9 @@ export function FittingScreen({ vehicle, brand, onDone }: FittingScreenProps) {
         </button>
       }
     >
-      <div className="flex h-24 shrink-0 flex-col items-center justify-center rounded-xl" style={{ background: art.fill, color: art.text }}>
-        <span className="font-display text-xl tracking-[-0.03em]">{art.brand}</span>
-        <span className="text-xs max-lg:text-sm">{wrapFor(brand, vehicle).name}</span>
+      <div className="flex h-24 shrink-0 flex-col items-center justify-center gap-1.5 rounded-xl" style={{ background: art.fill, color: art.text }}>
+        <Logo on={wrap} width={148} />
+        <span className="text-xs max-lg:text-sm">{wrapFor(wrap, vehicle).name}</span>
       </div>
       <fieldset data-spot="slots">
         <legend className="mb-2 text-sm font-semibold">WrapRoute bay, Rajagiriya</legend>

@@ -17,7 +17,7 @@ const chapters: { tab: string; title: string; body: string; facts: [string, stri
     tab: "Wrap",
     title: "We design it and wrap it",
     body: "Our team sizes the design for each vehicle, from a tuk-tuk tent to a full bus, then prints it and fits it at our bay.",
-    facts: [["Brand", "Kalu Coffee"], ["Wrap", "Full body"]],
+    facts: [["Brand", "WrapRoute"], ["Wrap", "Full body"]],
   },
   {
     tab: "Drive",
