@@ -38,24 +38,24 @@ export function SampleReport() {
   const most = Math.max(...day.split);
 
   return (
-    <Section id="reports" tone="lagoon-deep" containerClassName="gap-8">
-      <div className="grid items-end gap-4 lg:grid-cols-[1fr_minmax(0,26rem)] lg:gap-12">
+    <Section id="reports" tone="lagoon-deep" containerClassName="gap-5 lg:gap-8">
+      <div className="grid items-end gap-3 lg:gap-4 lg:grid-cols-[1fr_minmax(0,26rem)] lg:gap-12">
         <div className="flex flex-col gap-3">
           <h2 className={heading}>Know where your ad went</h2>
           <p className={`${lede} text-on-dark-secondary`}>Outdoor ads usually come with a guess. Ours come with a report.</p>
         </div>
-        <p className="text-[15px] leading-relaxed text-on-dark-muted">
+        <p className="leading-normal text-on-dark-muted lg:text-[15px] lg:leading-relaxed">
           Drivers share their location only during a campaign and only with consent. You see areas and totals, never a driver&apos;s live position.
         </p>
       </div>
 
       <article aria-label="Sample weekly report" className="grid flex-1 overflow-hidden rounded-xl bg-foam text-ink lg:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col">
-          <header className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 px-6 py-4">
+          <header className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 px-4 py-4 sm:px-6">
             <h3 className="font-display text-xl font-medium">Kalu Coffee, Colombo launch</h3>
             <p className="text-sm text-secondary">Sample report · week 3 of 12 · 24 vehicles</p>
           </header>
-          <div role="img" aria-label={`Map of the streets driven on ${day.day}`} className="relative min-h-72 flex-1">
+          <div role="img" aria-label={`Map of the streets driven on ${day.day}`} className="relative min-h-56 flex-1 md:min-h-96 flat:min-h-56 lg:min-h-72">
             <ColomboMap className="absolute inset-0 size-full">
               {areas.map((area, index) => (
                 <path key={area.name} d={area.zone} fill="var(--color-coral)" className="transition-opacity duration-300" opacity={(day.split[index] / most) * 0.3} />
@@ -66,7 +66,7 @@ export function SampleReport() {
               ))}
             </ColomboMap>
           </div>
-          <div role="group" aria-label="Hours in your areas by day. Choose a day" className="grid grid-cols-6 gap-1 px-4 pb-4 pt-3 sm:gap-2 sm:px-6">
+          <div role="group" aria-label="Hours in your areas by day. Choose a day" className="grid grid-cols-6 gap-1 px-2 pb-3 pt-3 sm:gap-2 sm:px-6 lg:pb-4">
             {days.map((item) => (
               <button key={item.day} type="button" aria-pressed={item === day} onClick={() => setDay(item)} className="group flex flex-col gap-2 rounded-lg p-2 text-left transition-colors duration-150 hover:bg-mist aria-pressed:bg-mist">
                 <span aria-hidden="true" className="flex h-12 items-end">
@@ -81,7 +81,7 @@ export function SampleReport() {
           </div>
         </div>
 
-        <div className="flex min-w-0 flex-col justify-between gap-6 border-t border-line p-6 lg:border-l lg:border-t-0">
+        <div className="flex min-w-0 flex-col justify-between gap-5 border-t border-line p-4 sm:p-6 md:max-lg:grid md:max-lg:grid-cols-2 flat:grid flat:grid-cols-2 lg:gap-6 lg:border-l lg:border-t-0">
           <div aria-live="polite" className="flex flex-col gap-5">
             <dl className="grid grid-cols-2 gap-4">
               {[[`Hours in your areas, ${day.day}`, `${day.hours}`], [`Distance, ${day.day}`, `${day.km.toLocaleString("en-US")} km`]].map(([term, detail]) => (
@@ -112,7 +112,7 @@ export function SampleReport() {
             </ul>
             <p className="text-sm leading-normal text-secondary">Drivers send photos of the vehicle and ad at random times, so you know it is really out there.</p>
           </div>
-          <p className="border-t border-line pt-4 text-sm text-secondary">
+          <p className="border-t border-line pt-4 text-sm text-secondary md:max-lg:col-span-2 flat:col-span-2">
             <span className="font-semibold text-ink">Weekly report.</span> A PDF you can forward to your team every week.
           </p>
         </div>

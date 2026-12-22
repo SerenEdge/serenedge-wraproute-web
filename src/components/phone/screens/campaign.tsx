@@ -34,7 +34,7 @@ export function CampaignScreen({ vehicle, brand, onBrand, onDone }: CampaignScre
               <span className="flex h-16 items-center justify-center rounded-lg font-display text-xl font-semibold" style={{ background: art.fill, color: art.text }}>{art.brand}</span>
               <span data-spot={item.id === brand ? "terms" : undefined} className="mt-2 block rounded-md px-1">
                 <span className="block text-sm font-semibold">{wrapFor(item.id, vehicle).name} · {item.weeks} weeks</span>
-                <span className="block text-xs opacity-80">{item.area}</span>
+                <span className="block text-xs max-lg:text-sm opacity-80">{item.area}</span>
               </span>
             </Choice>
           );

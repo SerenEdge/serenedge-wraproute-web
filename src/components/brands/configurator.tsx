@@ -16,7 +16,7 @@ type Details = { kind: TurntableState["kind"]; blurb: string; best: string; cove
 const vehicles: Record<VehicleName, Details> = {
   "Tuk-tuk": {
     kind: "tuk",
-    blurb: "Petrol and electric. Tuk-tuks stop often and sit in traffic, so people read the ad up close.",
+    blurb: "Petrol and electric. They stop often and sit in traffic, so people read the ad up close. 1.2 million three-wheelers were registered in Sri Lanka in 2025.",
     best: "Neighbourhood reach, everyday products, local launches",
     coverages: ["tent", "full"],
   },
@@ -73,31 +73,31 @@ export function Configurator() {
   );
 
   return (
-    <Section id="vehicles" tone="mist-deep" containerClassName="gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
+    <Section id="vehicles" tone="mist-deep" containerClassName="gap-4 flat:grid flat:grid-cols-2 flat:gap-x-6">
+      <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3 flat:col-span-2">
         <h2 className={heading}>Pick your vehicles</h2>
-        <div role="group" aria-label="Vehicle type" className={`${segmentGroup} flex-wrap`}>
+        <div role="group" aria-label="Vehicle type" className={`${segmentGroup} max-sm:w-full`}>
           {vehicleTypes.map((type) => (
-            <button key={type} type="button" aria-pressed={type === name} onClick={() => setName(type)} className={`${segment(type === name)} min-h-10 px-4 text-[15px]`}>
+            <button key={type} type="button" aria-pressed={type === name} onClick={() => setName(type)} className={`${segment(type === name)} min-h-11 px-4 text-[15px] max-sm:flex-1 max-sm:px-2 lg:pointer-fine:min-h-10`}>
               {type}
             </button>
           ))}
         </div>
       </div>
 
-      <div className="relative flex min-h-[300px] flex-1 flex-col lg:min-h-[400px]">
+      <div className="relative max-lg:contents lg:flex lg:min-h-[400px] lg:flex-1 lg:flex-col">
         <Stage
           load={load}
           state={state}
           draggable
           label={`3D ${name.toLowerCase()} with a ${coverage.name.toLowerCase()} in ${colour.name.toLowerCase()} for a sample brand. Drag to turn it`}
-          className="fade-floor min-h-[300px] flex-1 lg:-mx-6"
+          className="fade-floor h-[270px] md:h-[440px] flat:row-span-2 flat:h-[260px] lg:-mx-6 lg:h-auto lg:min-h-[300px] lg:flex-1"
         />
-        <div aria-live="polite" className="flex max-w-[21rem] lg:max-w-[16rem] flex-col gap-3 lg:pointer-events-none lg:absolute lg:left-0 lg:top-4">
+        <div aria-live="polite" className="flex flex-col gap-2 max-lg:order-2 flat:col-start-2 lg:max-w-[16rem] lg:gap-3 lg:pointer-events-none lg:absolute lg:left-0 lg:top-4">
           <h3 className="font-display text-[28px] font-medium leading-tight">{name}</h3>
           <p className="leading-relaxed text-secondary">{vehicle.blurb}</p>
         </div>
-        <dl className="mt-6 flex max-w-[15rem] flex-col gap-4 lg:pointer-events-none lg:absolute lg:right-0 lg:top-4 lg:mt-0">
+        <dl className="grid grid-cols-2 gap-4 max-lg:order-2 flat:col-start-2 lg:flex lg:max-w-[15rem] lg:flex-col lg:pointer-events-none lg:absolute lg:right-0 lg:top-4">
           {[["Ad options", vehicle.coverages.map((item) => describe(vehicle.kind, item).name).join(", ")], ["Good for", vehicle.best]].map(([term, detail]) => (
             <div key={term} className="flex flex-col gap-1">
               <dt className="text-sm font-semibold">{term}</dt>
@@ -107,19 +107,19 @@ export function Configurator() {
         </dl>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-5 rounded-2xl border border-line bg-foam p-4 lg:px-5">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <div role="group" aria-label="Wrap size" className="flex flex-wrap gap-1">
+      <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4 rounded-2xl border border-line bg-foam p-4 max-lg:order-1 flat:col-start-2 flat:row-start-2 lg:gap-y-5 lg:px-5">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 max-sm:w-full">
+          <div role="group" aria-label="Wrap size" className="flex gap-1 max-sm:w-full">
             {vehicle.coverages.map((item) => (
-              <button key={item} type="button" aria-pressed={item === id} onClick={() => setWanted(item)} className={`${segment(item === id)} h-10 px-4 text-[15px]`}>
+              <button key={item} type="button" aria-pressed={item === id} onClick={() => setWanted(item)} className={`${segment(item === id)} h-11 px-4 text-[15px] max-sm:flex-1 max-sm:px-1.5 flat:px-3 lg:pointer-fine:h-10`}>
                 {describe(vehicle.kind, item).name}
               </button>
             ))}
           </div>
           <span aria-live="polite" className="text-[15px] text-secondary">{coverage.note}</span>
         </div>
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
-          <div role="group" aria-label="Sample wrap colour" className="flex items-center gap-1">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3 max-sm:w-full">
+          <div role="group" aria-label="Sample wrap colour" className="flex items-center gap-1 max-sm:w-full max-sm:justify-between">
             {colours.map((item) => (
               <button
                 key={item.name}
@@ -127,13 +127,13 @@ export function Configurator() {
                 aria-label={item.name}
                 aria-pressed={item === colour}
                 onClick={() => setColour(item)}
-                className={`flex size-10 items-center justify-center rounded-full border-2 transition-colors duration-150 ${item === colour ? "border-ink" : "border-transparent hover:border-ink/25"}`}
+                className={`flex size-11 items-center lg:pointer-fine:size-10 justify-center rounded-full border-2 transition-colors duration-150 ${item === colour ? "border-ink" : "border-transparent hover:border-ink/25"}`}
               >
                 <span className="size-7 rounded-full" style={{ background: item.fill }} />
               </button>
             ))}
           </div>
-          <a href="#contact" className={`${buttonBase} ${buttonVariants.coral} h-11 px-5`}>Plan on this vehicle</a>
+          <a href="#contact" className={`${buttonBase} ${buttonVariants.coral} h-11 px-5 max-sm:h-12 max-sm:w-full`}>Plan on this vehicle</a>
         </div>
       </div>
     </Section>

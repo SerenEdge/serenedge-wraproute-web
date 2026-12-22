@@ -1,8 +1,10 @@
 import * as THREE from "three";
 import { CSS3DRenderer } from "three/addons/renderers/CSS3DRenderer.js";
+import { buildCity } from "../city";
 import { contactShadow, ease, fitDistance, palette, type Artwork } from "../kit";
 import { sun } from "../light";
 import { buildPhone } from "../phone";
+import { lite } from "../quality";
 import type { SceneFactory } from "../stage";
 import { buildVehicle, type Coverage, type Vehicle, type VehicleKind } from "../vehicles";
 
@@ -16,6 +18,8 @@ export type Companion = {
   turn: number;
   /** Draw the route it is driving. */
   route?: boolean;
+  /** The route is coral while tracking is on and grey while it is off. */
+  tracking?: boolean;
 };
 
 export type HandsetState = {
@@ -49,7 +53,7 @@ function routeRibbon(y: number) {
 
 export const handset: SceneFactory<HandsetState> = ({ host, scene, camera, renderer, drag, reduced, invalidate }) => {
   camera.fov = 24;
-  sun(scene, 7);
+  const lights = sun(scene, 7);
   const phone = buildPhone();
   const holder = new THREE.Group();
   const floorY = -phone.height / 2 - 0.02;
@@ -72,6 +76,9 @@ export const handset: SceneFactory<HandsetState> = ({ host, scene, camera, rende
   let goal = 0;
   let spins = 0;
   let awayAt: number | null = null;
+  /** On an upright phone the handset fills the picture and the vehicle waits behind it, end on. */
+  const isTall = () => !!state?.vehicle && !state.vehicle.route && camera.aspect < 0.85;
+  const restingTurn = (vehicle: Companion) => (isTall() ? (vehicle.turn < 0 ? -1.2 : 1.35) : vehicle.turn);
   const normal = new THREE.Vector3();
   const sight = new THREE.Vector3();
 
@@ -80,11 +87,12 @@ export const handset: SceneFactory<HandsetState> = ({ host, scene, camera, rende
   const made = new Map<VehicleKind, Vehicle>();
   let current: Vehicle | null = null;
   let enter = 1;
+  let ribbon: ReturnType<typeof routeRibbon> | null = null;
 
   function parkVehicle(next: Companion, first: boolean) {
     let vehicle = made.get(next.kind);
     if (!vehicle) {
-      vehicle = buildVehicle(next.kind, window.innerWidth < 700 ? 0.5 : 0.8);
+      vehicle = buildVehicle(next.kind, lite() ? 0.5 : 0.8);
       vehicle.group.scale.setScalar(Math.min(1.32, 3.9 / vehicle.length));
       made.set(next.kind, vehicle);
       park.add(vehicle.group);
@@ -96,9 +104,19 @@ export const handset: SceneFactory<HandsetState> = ({ host, scene, camera, rende
       enter = first ? 1 : 0;
     }
     if (first) {
-      park.rotation.y = next.turn;
-      if (next.route) scene.add(routeRibbon(floorY + 0.003));
+      park.rotation.y = restingTurn(next);
+      if (next.route) {
+        scene.add((ribbon = routeRibbon(floorY + 0.03)));
+        // Parked on the coast road, looking out to sea
+        const { root } = buildCity(scene, lights, { palms: "none", rocks: false, shops: false });
+        root.scale.setScalar(1.32);
+        root.rotation.y = -Math.PI / 2;
+        root.position.set(0, floorY - 0.004, 2);
+        floor.visible = false;
+        scene.fog = new THREE.Fog(palette.lagoon, 18, 90);
+      }
     }
+    ribbon?.material.color.set(next.tracking === false ? "#5f7d76" : palette.coral);
   }
 
   return {
@@ -125,7 +143,7 @@ export const handset: SceneFactory<HandsetState> = ({ host, scene, camera, rende
     frame(dt) {
       if (!state) return false;
       const still = reduced();
-      const target = state.angle + goal + drag.x;
+      const target = state.angle * (isTall() ? 0.6 : 1) + goal + drag.x;
       const before = turn;
       turn = still ? target : ease(turn, target, dt, 4.6);
       if (awayAt !== null && (before - awayAt) * (turn - awayAt) <= 0) {
@@ -138,13 +156,16 @@ export const handset: SceneFactory<HandsetState> = ({ host, scene, camera, rende
       let parked = true;
       if (vehicle) {
         enter = still ? 1 : ease(enter, 1, dt, 5);
-        park.rotation.y = still ? vehicle.turn : ease(park.rotation.y, vehicle.turn, dt, 4);
-        park.position.set((REACH + (1 - enter) * 2.4) * vehicle.side, floorY, 0.9);
-        parked = enter === 1 && park.rotation.y === vehicle.turn;
+        const rest = restingTurn(vehicle);
+        park.rotation.y = still ? rest : ease(park.rotation.y, rest, dt, 4);
+        park.position.set(((isTall() ? 2.25 : REACH) + (1 - enter) * 2.4) * vehicle.side, floorY, isTall() ? -3.6 : 0.9);
+        parked = enter === 1 && park.rotation.y === rest;
       }
       const beside = vehicle && camera.aspect > 0.95;
-      const distance = fitDistance(camera, vehicle ? (beside ? 8.6 : 7.4) : 4, 7.1);
-      const x = vehicle ? (beside ? 1.9 : 1.75) * vehicle.side : 0;
+      const tall = isTall();
+      const close = vehicle?.route && !beside;
+      const distance = tall ? fitDistance(camera, 4.1, 6.9) : fitDistance(camera, vehicle ? (beside ? 8.6 : 6.7) : 4, vehicle?.route && !close ? 8 : 7.1);
+      const x = vehicle ? (tall ? 0.6 : beside ? 1.9 : 1.75) * vehicle.side : 0;
       camera.position.set(x, 1.5, distance);
       camera.lookAt(x, -0.12, 0);
       camera.updateMatrixWorld();
@@ -159,6 +180,9 @@ export const handset: SceneFactory<HandsetState> = ({ host, scene, camera, rende
     },
     resize(width, height) {
       overlay.setSize(width, height);
+      // With a road the picture fills the section, so the subject moves clear of the words
+      if (state?.vehicle?.route && (width > 900 || width > height * 1.8)) camera.setViewOffset(width, height, -width * (width > 900 ? 0.2 : 0.23), 0, width, height);
+      else camera.clearViewOffset();
     },
     /** Photographs the parked vehicle, for the app's photo check. */
     capture() {

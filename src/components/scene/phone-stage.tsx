@@ -56,7 +56,7 @@ export function PhoneStage({ label, angle, index = 0, vehicle, className, childr
         draggable
         onReady={onReady}
         // Floor shadows fade out before the edge of the canvas
-        className="size-full [mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)]"
+        className={`absolute! inset-0 ${vehicle?.route ? "" : "[mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)]"}`}
         fallback={
           <div className="flex size-full items-center justify-center">
             <div className="h-[620px] w-[300px] overflow-hidden rounded-[52px] border-[10px] border-[#0b1412] shadow-xl">{content}</div>

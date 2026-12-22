@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo, useState } from "react";
 import { sampleBrands } from "@/lib/campaign";
 import type { Companion } from "@/three/scenes/handset";
 import { PhoneStage } from "../scene/phone-stage";
@@ -7,27 +8,33 @@ import { DrivingScreen } from "../phone/screens/driving";
 import { Section } from "../section";
 import { buttonBase, buttonVariants, heroHeading, lede } from "../ui";
 
-const vehicle: Companion = { kind: "tuk", coverage: "full", art: sampleBrands.kalu, side: -1, turn: -2.55, route: true };
+const parked: Companion = { kind: "tuk", coverage: "full", art: sampleBrands.kalu, side: -1, turn: -2.55, route: true };
 
 export function DriversHero() {
+  const [tracking, setTracking] = useState(true);
+  const vehicle = useMemo<Companion>(() => ({ ...parked, tracking }), [tracking]);
+
   return (
-    <Section label="Overview" tone="lagoon" containerClassName="gap-6 max-lg:pb-0 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-0 lg:py-0">
-      <div className="flex min-w-0 flex-col justify-center gap-6 lg:py-12">
-        <h1 className={heroHeading}>Earn extra from the roads you already drive</h1>
-        <p className={`${lede} max-w-[31rem] text-on-dark-secondary lg:text-xl`}>
-          Pick a brand you like in the WrapRoute app, get the sticker fitted at our bay, and get paid for the hours you&apos;re out on the road.
+    <Section
+      label="Overview"
+      tone="lagoon"
+      containerClassName="pointer-events-none max-lg:flex-none flat:flex-1 flat:py-4"
+      backdrop={
+        <PhoneStage label="The WrapRoute app during a drive, next to a wrapped tuk-tuk on the coast road. Drag the phone to turn it" angle={-0.56} vehicle={vehicle} className="relative min-h-[420px] flex-1 max-lg:order-last md:min-h-[560px] flat:absolute flat:inset-0 flat:min-h-0 lg:absolute lg:inset-0 lg:min-h-0">
+          {() => <DrivingScreen on={tracking} onTracking={setTracking} />}
+        </PhoneStage>
+      }
+    >
+      <div className="flex min-w-0 max-w-[500px] flex-1 flex-col justify-center gap-4 md:max-lg:max-w-[600px] flat:max-w-[400px] flat:justify-start flat:gap-3 lg:gap-6 lg:max-xl:max-w-[420px] lg:pb-44 [&_a]:pointer-events-auto">
+        <h1 className={`${heroHeading} flat:text-[30px]!`}>Earn extra from the roads you already drive</h1>
+        <p className={`${lede} max-w-[31rem] text-on-dark-secondary max-lg:leading-normal flat:text-base lg:text-xl`}>
+          Pick a brand you like in the WrapRoute app, get the sticker fitted at our bay, and switch tracking on when you drive. You are paid for every hour it is on.
         </p>
-        <div className="flex flex-wrap gap-3 pt-2">
-          <a href="#contact" className={`${buttonBase} ${buttonVariants.coral} h-12 px-6`}>Register my vehicle</a>
-          <a href="#how" className={`${buttonBase} ${buttonVariants.ghostDark} h-12 px-6`}>How it works</a>
+        <div className="flex flex-wrap gap-2 pt-2 sm:gap-3 flat:pt-0">
+          <a href="#contact" className={`${buttonBase} ${buttonVariants.coral} h-12 px-4 max-sm:text-[15px] sm:px-6`}>Register my vehicle</a>
+          <a href="#how" className={`${buttonBase} ${buttonVariants.ghostDark} flat:bg-lagoon! h-12 px-4 max-sm:text-[15px] sm:px-6`}>How it works</a>
         </div>
-        <p className="max-w-[31rem] text-[15px] leading-relaxed text-on-dark-muted">
-          We work with petrol and electric tuk-tuks, buses, vans and cars
-        </p>
       </div>
-      <PhoneStage label="The WrapRoute app during a drive, next to a wrapped tuk-tuk. Drag the phone to turn it" angle={-0.56} vehicle={vehicle} className="relative h-[460px] min-w-0 max-lg:-mx-6 lg:-mr-12 lg:h-auto lg:min-h-[600px]">
-        {() => <DrivingScreen />}
-      </PhoneStage>
     </Section>
   );
 }

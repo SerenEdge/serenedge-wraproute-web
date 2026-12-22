@@ -11,7 +11,7 @@ export function SiteFooter() {
           <LogoMark size={28} />
           <span className="font-display text-xl font-semibold">WrapRoute</span>
         </span>
-        <span className="flex gap-6 text-on-dark-secondary">
+        <span className="flex gap-6 pointer-coarse:-my-2 pointer-coarse:[&>a]:py-3.5 text-on-dark-secondary">
           <Link href="/" className="hover:text-on-dark">For brands</Link>
           <Link href="/drivers" className="hover:text-on-dark">For drivers</Link>
         </span>

@@ -83,7 +83,7 @@ export function ContactForm({ defaultAudience }: { defaultAudience: Audience }) 
   const hiddenFor = (key: Audience) => hiddenStep(2) || (ready && audience !== key);
 
   return (
-    <form ref={form} action={formAction} onSubmit={onSubmit} noValidate className="flex min-w-0 flex-col justify-center gap-5 p-6 md:p-10">
+    <form ref={form} action={formAction} onSubmit={onSubmit} noValidate className="flex min-w-0 flex-col justify-center gap-5 p-5 md:p-10">
       {ready && (
         <div className="flex items-center gap-3 text-sm font-semibold text-secondary">
           <span aria-live="polite">Step {step} of 2</span>
@@ -99,7 +99,7 @@ export function ContactForm({ defaultAudience }: { defaultAudience: Audience }) 
         {audiences.map((item) => (
           <label
             key={item.key}
-            className="flex cursor-pointer items-center gap-4 rounded-[14px] border border-line p-5 transition-colors duration-150 hover:border-ink/40 has-checked:border-lagoon has-checked:bg-mist"
+            className="flex cursor-pointer items-center gap-4 rounded-[14px] border border-line p-4 transition-colors duration-150 hover:border-ink/40 md:p-5 has-checked:border-lagoon has-checked:bg-mist"
           >
             <input
               type="radio"
@@ -129,10 +129,10 @@ export function ContactForm({ defaultAudience }: { defaultAudience: Audience }) 
         </div>
         <div className={row}>
           <Field label="Work email" error={errors.email}>
-            <input type="email" autoComplete="email" className={input} {...invalid("email")} />
+            <input type="email" inputMode="email" autoCapitalize="none" autoComplete="email" className={input} {...invalid("email")} />
           </Field>
           <Field label="Phone" error={errors.phone}>
-            <input type="tel" autoComplete="tel" className={input} {...invalid("phone")} />
+            <input type="tel" inputMode="tel" autoComplete="tel" className={input} {...invalid("phone")} />
           </Field>
         </div>
         <Field label="What are you promoting, and where" error={errors.brief}>
@@ -147,7 +147,7 @@ export function ContactForm({ defaultAudience }: { defaultAudience: Audience }) 
             <input type="text" autoComplete="name" className={input} {...invalid("driver-name")} />
           </Field>
           <Field label="Phone" error={errors["driver-phone"]}>
-            <input type="tel" autoComplete="tel" className={input} {...invalid("driver-phone")} />
+            <input type="tel" inputMode="tel" autoComplete="tel" className={input} {...invalid("driver-phone")} />
           </Field>
         </div>
         <div className={row}>
@@ -159,7 +159,7 @@ export function ContactForm({ defaultAudience }: { defaultAudience: Audience }) 
             </select>
           </Field>
           <Field label="Where you usually drive" error={errors.area}>
-            <input type="text" placeholder="Colombo, Kandy, Galle" className={input} {...invalid("area")} />
+            <input type="text" autoComplete="address-level2" placeholder="Colombo, Kandy, Galle" className={input} {...invalid("area")} />
           </Field>
         </div>
         <div className="flex flex-col gap-1">

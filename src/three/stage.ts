@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { loadPrintFont } from "./kit";
 import { studioEnvironment } from "./light";
+import { lite } from "./quality";
 import { Refiner, type Lights } from "./refine";
 
 export type StageContext = {
@@ -21,6 +22,8 @@ export type Controller<S> = {
   resize: (width: number, height: number) => void;
   after?: () => void;
   dispose?: () => void;
+  /** Shortest time between frames in seconds, for scenes that never rest. */
+  pace?: number;
   /** Where live HTML goes, for scenes that show a phone. */
   screen?: HTMLElement;
   /** A picture of the object in the scene. */
@@ -32,10 +35,13 @@ export type SceneFactory<S> = (context: StageContext) => Controller<S>;
 export type StageHandle<S> = { controller: Controller<S>; apply: (state: S) => void; dispose: () => void };
 
 /** One canvas that draws only while it is on screen and something has changed. */
-export async function createStage<S>(host: HTMLElement, factory: SceneFactory<S>, state: S, draggable: boolean): Promise<StageHandle<S>> {
+export async function createStage<S>(host: HTMLElement, factory: SceneFactory<S>, state: S, draggable: boolean, onLost: () => void): Promise<StageHandle<S>> {
   await loadPrintFont();
+  const simple = lite();
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(2, Math.max(1.5, window.devicePixelRatio)));
+  renderer.setPixelRatio(simple ? Math.min(1.5, window.devicePixelRatio) : Math.min(2, Math.max(1.5, window.devicePixelRatio)));
+  // Reading shader logs back stalls the page on every first use
+  renderer.debug.checkShaderErrors = process.env.NODE_ENV !== "production";
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -54,6 +60,7 @@ export async function createStage<S>(host: HTMLElement, factory: SceneFactory<S>
   let settled = false;
   let raf = 0;
   let last = 0;
+  let late = 0;
 
   const invalidate = () => {
     settled = false;
@@ -64,7 +71,7 @@ export async function createStage<S>(host: HTMLElement, factory: SceneFactory<S>
 
   // Once nothing moves, build a finer picture in the background and fade to it.
   const SAMPLES = host.clientWidth < 700 ? 28 : 56;
-  const refiner = renderer.extensions.has("EXT_color_buffer_float") ? new Refiner(renderer) : null;
+  const refiner = !simple && renderer.extensions.has("EXT_color_buffer_float") ? new Refiner(renderer) : null;
   let sampled = 0;
   let fade = 0;
 
@@ -83,8 +90,17 @@ export async function createStage<S>(host: HTMLElement, factory: SceneFactory<S>
 
   function tick(now: number) {
     raf = 0;
-    const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
+    const gap = last ? (now - last) / 1000 : 1 / 60;
+    // Half a 60 Hz frame of slack, so the cap does not skip one frame too many
+    if (last && controller.pace && gap < controller.pace - 0.008) {
+      raf = requestAnimationFrame(tick);
+      return;
+    }
+    const dt = Math.min(0.05, gap);
     last = now;
+    // A device that keeps falling behind draws fewer pixels
+    late = gap > 0.045 ? late + 1 : Math.max(0, late - 1);
+    if (simple && late > 20 && renderer.getPixelRatio() > 1) renderer.setPixelRatio(1);
     let busy: boolean;
     if (settled) busy = refine(dt);
     else {
@@ -97,6 +113,11 @@ export async function createStage<S>(host: HTMLElement, factory: SceneFactory<S>
     if (busy && visible) raf = requestAnimationFrame(tick);
     else last = 0;
   }
+
+  controller.apply(state, true);
+  // Shaders compile without holding up the page; past the limit the first frame does the rest
+  if (host.clientHeight) controller.resize(host.clientWidth, host.clientHeight);
+  await Promise.race([renderer.compileAsync(scene, camera), new Promise((done) => setTimeout(done, 3000))]);
 
   const sizes = new ResizeObserver(() => {
     const { clientWidth: width, clientHeight: height } = host;
@@ -122,6 +143,7 @@ export async function createStage<S>(host: HTMLElement, factory: SceneFactory<S>
   sight.observe(host);
 
   const off = new AbortController();
+  renderer.domElement.addEventListener("webglcontextlost", onLost, { signal: off.signal });
   motion.addEventListener("change", invalidate, { signal: off.signal });
   if (draggable) {
     let from: { x: number; y: number } | null = null;
@@ -147,8 +169,6 @@ export async function createStage<S>(host: HTMLElement, factory: SceneFactory<S>
     );
     for (const end of ["pointerup", "pointercancel"] as const) host.addEventListener(end, () => (from = null), { signal: off.signal });
   }
-
-  controller.apply(state, true);
 
   return {
     controller,
@@ -176,7 +196,7 @@ export async function createStage<S>(host: HTMLElement, factory: SceneFactory<S>
       environment.dispose();
       refiner?.dispose();
       renderer.dispose();
-      renderer.forceContextLoss();
+      if (!renderer.getContext().isContextLost()) renderer.forceContextLoss();
       renderer.domElement.remove();
     },
   };

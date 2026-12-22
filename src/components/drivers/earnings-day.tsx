@@ -1,131 +1,177 @@
 "use client";
 
-import { useState } from "react";
-import { Section } from "../section";
-import { heading, lede } from "../ui";
+import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
+import type { TrackedDayState } from "@/three/scenes/tracked-day";
+import { Stage } from "../scene/stage";
+import { container, heading, lede } from "../ui";
 
-type Kind = "off" | "counted" | "rush";
+const load = () => import("@/three/scenes/tracked-day").then((module) => module.trackedDay);
 
-const kinds: Record<Kind, { label: string; title: string; body: string; bar: string; jump: number }> = {
-  counted: {
-    label: "Counted",
-    title: "Hours on the road",
-    body: "Every hour you are out with location on counts toward your pay.",
-    bar: "h-[62%] bg-lagoon",
-    jump: 10,
-  },
-  rush: {
-    label: "Rush hour",
-    title: "Rush hours count more",
-    body: "Morning and evening rush hours pay a higher hourly rate, because more people see the ad.",
-    bar: "h-full bg-coral",
-    jump: 17.5,
-  },
-  off: {
-    label: "Location off",
-    title: "Off time is not paid",
-    body: "Switch location off whenever you like. Those hours, and parking at home overnight, are not counted.",
-    bar: "h-[18%] bg-ink/15",
-    jump: 12.5,
-  },
-};
-
-/** An illustrative day, in decimal hours from midnight. */
-const day: { from: number; to: number; kind: Kind }[] = [
-  { from: 0, to: 6, kind: "off" },
-  { from: 6, to: 7, kind: "counted" },
-  { from: 7, to: 9, kind: "rush" },
-  { from: 9, to: 12, kind: "counted" },
-  { from: 12, to: 13, kind: "off" },
-  { from: 13, to: 16.5, kind: "counted" },
-  { from: 16.5, to: 19, kind: "rush" },
-  { from: 19, to: 21, kind: "counted" },
-  { from: 21, to: 24, kind: "off" },
+/** An illustrative day of driving, in decimal hours. */
+const day = [
+  { from: 6, to: 7 },
+  { from: 7, to: 9, rush: true },
+  { from: 9, to: 12 },
+  { from: 12, to: 13.5 },
+  { from: 13.5, to: 16.5 },
+  { from: 16.5, to: 19, rush: true },
+  { from: 19, to: 21 },
 ];
+const START = day[0].from;
+const END = day[day.length - 1].to;
 
-const clock = (time: number) => `${Math.floor(time)}:${time % 1 ? "30" : "00"}`;
-
-function hoursSoFar(time: number, kind: Kind) {
-  return day.reduce((sum, part) => (part.kind === kind ? sum + Math.max(0, Math.min(time, part.to) - part.from) : sum), 0);
-}
+const clock = (time: number) => `${Math.floor(time)}:${String(Math.floor((time % 1) * 60)).padStart(2, "0")}`;
+const partAt = (time: number) => Math.max(0, day.findIndex((part) => time < part.to || part.to === END));
 
 export function EarningsDay() {
-  const [time, setTime] = useState(8);
-  const current = day.find((part) => time < part.to) ?? day[day.length - 1];
-  const state = kinds[current.kind];
-  const rush = hoursSoFar(time, "rush");
-  const counted = hoursSoFar(time, "counted") + rush;
+  const [time, setTime] = useState(START);
+  const [on, setOn] = useState(() => day.map((part) => part.from !== 12));
+  const root = useRef<HTMLElement>(null);
+  const touched = useRef(false);
+  const grip = useRef<{ x: number; moving: boolean } | null>(null);
+
+  // The day plays once by itself, then it is the visitor's
+  useEffect(() => {
+    const scene = root.current?.querySelector("[data-stage]");
+    if (!scene || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let timer = 0;
+    const seen = new IntersectionObserver(
+      ([entry]) => {
+        clearInterval(timer);
+        if (!entry.isIntersecting) return;
+        timer = window.setInterval(() => {
+          if (touched.current) clearInterval(timer);
+          else setTime((value) => Math.min(END, Math.round((value + 0.05) * 100) / 100));
+        }, 50);
+      },
+      { threshold: 0.5 },
+    );
+    seen.observe(scene);
+    return () => {
+      seen.disconnect();
+      clearInterval(timer);
+    };
+  }, []);
+
+  /* A finger drags anywhere on the bar, and only once it moves sideways, so a scroll that starts here stays a scroll. */
+  const follow = (event: PointerEvent<HTMLDivElement>) => {
+    const { left, width } = event.currentTarget.getBoundingClientRect();
+    const share = Math.min(1, Math.max(0, (event.clientX - left) / width));
+    setTime(Math.round((START + share * (END - START)) * 4) / 4);
+  };
+  const onGrip = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType === "mouse") return;
+    if (event.type === "pointerdown") grip.current = { x: event.clientX, moving: false };
+    else if (event.type === "pointercancel") grip.current = null;
+    else if (grip.current) {
+      grip.current.moving ||= Math.abs(event.clientX - grip.current.x) > 6;
+      if (grip.current.moving || event.type === "pointerup") {
+        touched.current = true;
+        follow(event);
+      }
+      if (event.type === "pointerup") grip.current = null;
+    }
+  };
+
+  const index = partAt(time);
+  const part = day[index];
+  const tracking = on[index];
+  const sum = (test: (i: number) => boolean) => day.reduce((total, item, i) => (test(i) ? total + Math.max(0, Math.min(time, item.to) - item.from) : total), 0);
+  const half = (hours: number) => `${Math.floor(hours * 2 + 0.001) / 2} h`;
+  const totals = [
+    { label: "Paid", value: half(sum((i) => on[i])) },
+    { label: "Of that, at the rush hour rate", value: half(sum((i) => on[i] && !!day[i].rush)) },
+    { label: "Tracking off, not paid", value: half(sum((i) => !on[i])) },
+  ];
+
+  const tracked = useCallback((at: number) => on[partAt(at)], [on]);
+  const state = useMemo<TrackedDayState>(() => ({ time, from: START, to: END, tracked }), [time, tracked]);
 
   return (
-    <Section id="earn" tone="mist-deep" containerClassName="gap-8">
-      <div className="grid items-end gap-6 lg:grid-cols-[1fr_auto]">
-        <div className="flex max-w-[42rem] flex-col gap-3">
-          <h2 className={heading}>How you earn</h2>
-          <p className={`${lede} text-secondary`}>
-            You are paid for the hours your vehicle is out on the road with the sticker on and location switched on. We pay monthly.
-          </p>
+    <section
+      ref={root}
+      id="earn"
+      data-section
+      tabIndex={-1}
+      aria-labelledby="earn-title"
+      onPointerDown={(event) => (touched.current ||= event.pointerType === "mouse")}
+      onClick={() => (touched.current = true)}
+      onKeyDown={() => (touched.current = true)}
+      className="flex min-h-[calc(100svh-var(--nav-height))] flex-col overflow-clip bg-mist text-ink max-lg:pt-8 flat:grid flat:grid-cols-2 flat:content-start"
+    >
+      <Stage load={load} state={state} label={`A tuk-tuk driving through Colombo at ${clock(time)}. The line behind it is coral where tracking was on and grey where it was off`} className="max-lg:order-2 max-lg:mt-5 max-lg:h-[clamp(190px,calc(100svh-var(--nav-height)-324px),460px)] flat:row-span-3 flat:h-[calc(100svh-var(--nav-height))]! lg:min-h-[280px] lg:flex-1" />
+
+      <div className={`${container} flex w-full flex-col gap-6 py-8 max-lg:contents`}>
+        <div className="grid items-start gap-x-12 gap-y-6 max-lg:contents lg:grid-cols-[minmax(0,1fr)_auto]">
+          <div className="flex max-w-[54rem] flex-col gap-3 max-lg:order-1 max-lg:mx-5 sm:max-lg:mx-6 flat:col-span-2">
+            <h2 id="earn-title" className={heading}>You are paid while tracking is on</h2>
+            <p className={`${lede} text-secondary max-lg:text-base max-lg:leading-normal`}>
+              Switch it on when you start driving and off whenever you want. We pay monthly for tracked hours only, and rush hours pay a higher rate.
+            </p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={tracking}
+            onClick={() => setOn((all) => all.map((value, i) => (i === index ? !value : value)))}
+            className="flex min-h-14 items-center justify-between gap-6 rounded-xl max-lg:order-3 max-lg:mx-5 max-lg:mt-4 sm:max-lg:mx-6 lg:min-h-16 border border-line bg-foam px-4 py-2 text-left lg:px-5 lg:py-3 transition-colors duration-150 hover:border-ink/25 lg:mt-2"
+          >
+            <span className="flex w-44 flex-col">
+              <span className="text-[17px] font-semibold">Tracking {tracking ? "on" : "off"}</span>
+              <span className="text-sm text-secondary">{clock(part.from)} to {clock(part.to)}{part.rush ? ", rush hour" : ""}</span>
+            </span>
+            <span aria-hidden="true" className={`flex h-8 w-14 items-center rounded-full p-1 transition-colors duration-150 ${tracking ? "bg-coral" : "bg-muted"}`}>
+              <span className={`size-6 rounded-full bg-foam transition-transform duration-150 ease-route ${tracking ? "translate-x-6" : ""}`} />
+            </span>
+          </button>
         </div>
-        <dl className="flex gap-10">
-          {[["Counted so far", counted, ""], ["Of that, rush hour", rush, "text-coral-text"]].map(([label, hours, color]) => (
-            <div key={label} className="flex flex-col-reverse gap-1">
-              <dt className="text-[15px] text-secondary">{label}</dt>
-              <dd className={`font-display text-[44px] font-medium leading-none tracking-[-0.02em] ${color}`}>{hours} h</dd>
+
+        <div className="flex flex-col gap-2 max-lg:order-4 max-lg:mx-5 max-lg:mt-4 sm:max-lg:mx-6">
+          <div
+            onPointerDown={onGrip}
+            onPointerMove={onGrip}
+            onPointerUp={onGrip}
+            onPointerCancel={onGrip}
+            className="relative h-12 touch-pan-y rounded-lg lg:h-14 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-4 has-[:focus-visible]:outline-ink"
+          >
+            <div aria-hidden="true" className="absolute inset-0 flex items-end gap-0.5 overflow-hidden rounded-lg">
+              {day.map((item, i) => {
+                const done = Math.min(1, Math.max(0, (time - item.from) / (item.to - item.from)));
+                return (
+                  <span key={item.from} className={`relative overflow-hidden rounded-sm bg-ink/10 ${item.rush ? "h-full" : "h-3/5"}`} style={{ flexGrow: item.to - item.from, flexBasis: 0 }}>
+                    <span className={`absolute inset-0 origin-left ${on[i] ? "bg-coral" : "bg-ink/25"}`} style={{ transform: `scaleX(${done})` }} />
+                  </span>
+                );
+              })}
+            </div>
+            <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-ink" style={{ left: `${((time - START) / (END - START)) * 100}%` }} />
+            <input
+              type="range"
+              min={START}
+              max={END}
+              step={0.25}
+              value={time}
+              onChange={(event) => setTime(Number(event.target.value))}
+              aria-label="Time of day"
+              aria-valuetext={`${clock(time)}, tracking ${tracking ? "on" : "off"}. ${totals[0].value} paid so far`}
+              className="absolute inset-0 size-full cursor-ew-resize touch-pan-y opacity-0 pointer-coarse:pointer-events-none"
+            />
+          </div>
+          <div className="flex justify-between gap-4 text-sm text-secondary">
+            <span>An example day. Drag to move through it, tall blocks are rush hours</span>
+            <span className="font-semibold text-ink">{clock(time)}</span>
+          </div>
+        </div>
+
+        <dl className="grid grid-cols-3 gap-x-3 max-lg:order-5 max-lg:mx-5 max-lg:mb-6 max-lg:mt-4 sm:max-lg:mx-6 lg:flex lg:flex-wrap lg:gap-x-12 lg:gap-y-4">
+          {totals.map((item) => (
+            <div key={item.label} className="flex flex-col gap-1 lg:flex-row lg:items-baseline lg:gap-3">
+              <dd className="order-first min-w-14 font-display text-[28px] lg:text-[32px] font-medium leading-none tracking-[-0.02em]">{item.value}</dd>
+              <dt className="text-sm leading-snug text-secondary lg:text-[15px] lg:leading-normal">{item.label}</dt>
             </div>
           ))}
         </dl>
       </div>
-
-      <div className="flex min-h-64 flex-1 flex-col gap-2">
-        <p className="text-[15px] font-medium text-secondary">An example day. Drag to move through it</p>
-        <div className="relative mt-10 min-h-48 flex-1 rounded-lg has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-4 has-[:focus-visible]:outline-ink">
-          <div aria-hidden="true" className="absolute inset-0 flex items-end gap-1">
-            {day.map((part) => (
-              <span
-                key={part.from}
-                className={`rounded-md transition-opacity duration-150 ${kinds[part.kind].bar} ${part.from <= time ? "opacity-100" : "opacity-35"}`}
-                style={{ flexGrow: part.to - part.from, flexBasis: 0 }}
-              />
-            ))}
-          </div>
-          <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-ink" style={{ left: `${(time / 24) * 100}%` }}>
-            <span className="absolute bottom-full left-1/2 -translate-x-1/2 rounded-lg bg-ink px-3 py-1 font-display text-xl font-medium text-on-dark">{clock(time)}</span>
-          </span>
-          <input
-            type="range"
-            min={0}
-            max={24}
-            step={0.5}
-            value={time}
-            onChange={(event) => setTime(Number(event.target.value))}
-            aria-label="Time of day"
-            aria-valuetext={`${clock(time)}, ${state.label}. ${counted} hours counted, ${rush} at rush hour`}
-            className="absolute inset-0 size-full cursor-ew-resize touch-pan-y opacity-0"
-          />
-        </div>
-        <div aria-hidden="true" className="flex justify-between text-[13px] text-secondary">
-          {["0:00", "6:00", "12:00", "18:00", "24:00"].map((mark) => (
-            <span key={mark}>{mark}</span>
-          ))}
-        </div>
-      </div>
-
-      <div className="grid gap-x-8 gap-y-6 md:grid-cols-2 lg:grid-cols-4">
-        {(["counted", "rush", "off"] as const).map((key) => (
-          <button key={key} type="button" aria-pressed={current.kind === key} onClick={() => setTime(kinds[key].jump)} className={`flex flex-col gap-1 text-left transition-opacity duration-150 ${current.kind === key ? "" : "opacity-75 hover:opacity-100"}`}>
-            <span className="flex items-center gap-2 font-display text-xl font-medium">
-              <span aria-hidden="true" className={`size-3 rounded-sm ${key === "off" ? "bg-ink/25" : key === "rush" ? "bg-coral" : "bg-lagoon"}`} />
-              {kinds[key].title}
-            </span>
-            <span className="text-[15px] leading-relaxed text-secondary">{kinds[key].body}</span>
-          </button>
-        ))}
-        <div className="flex flex-col gap-1">
-          <h3 className="font-display text-xl font-medium">Random photo checks</h3>
-          <p className="text-[15px] leading-relaxed text-secondary">
-            Now and then, or if the vehicle stays in one place for a long time, the app asks for a photo of the vehicle and the ad.
-          </p>
-        </div>
-      </div>
-    </Section>
+    </section>
   );
 }

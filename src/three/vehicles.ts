@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { box, disc, loft, open, poly, Skin, type Pen, type Ring } from "./body";
-import { finish, mesh, rod, roundedRect, slab, type Artwork } from "./kit";
+import { finish, fuse, mesh, rod, roundedRect, slab, type Artwork } from "./kit";
+import { lite } from "./quality";
 
 export type VehicleKind = "tuk" | "bus" | "van" | "car";
 /** A tuk-tuk wears its ad on the tent or all over. The rest take a rear, side or full wrap. */
@@ -30,13 +31,14 @@ const ring = (yf: number, xf: number, yb: number, xb: number, half: number, rf: 
 /** `spokes` gives alloys, otherwise a pressed steel rim with round holes. */
 function wheel(radius: number, width: number, spokes = 0) {
   const group = new THREE.Group();
+  const round = lite() ? 20 : 48;
   const profile = [[0.62, -0.5], [0.9, -0.5], [1, -0.3], [1, 0.3], [0.9, 0.5], [0.62, 0.5]].map(([r, w]) => new THREE.Vector2(radius * r, width * w));
   const flat: [number, number, number] = [Math.PI / 2, 0, 0];
-  group.add(mesh(new THREE.LatheGeometry(profile, 48), finish(RUBBER, { roughness: 0.85, side: THREE.DoubleSide }), [0, 0, 0], flat));
+  group.add(mesh(new THREE.LatheGeometry(profile, round), finish(RUBBER, { roughness: 0.85, side: THREE.DoubleSide }), [0, 0, 0], flat));
   const metal = finish("#cbd5d1", { metalness: 0.75, roughness: 0.32 });
   const dark = finish("#27322f", { roughness: 0.7 });
-  group.add(mesh(new THREE.TorusGeometry(radius * 0.63, radius * 0.035, 10, 48), metal, [0, 0, width * 0.46]));
-  group.add(mesh(new THREE.TorusGeometry(radius * 0.63, radius * 0.035, 10, 48), metal, [0, 0, -width * 0.46]));
+  group.add(mesh(new THREE.TorusGeometry(radius * 0.63, radius * 0.035, lite() ? 5 : 10, round), metal, [0, 0, width * 0.46]));
+  group.add(mesh(new THREE.TorusGeometry(radius * 0.63, radius * 0.035, lite() ? 5 : 10, round), metal, [0, 0, -width * 0.46]));
   if (spokes) {
     group.add(mesh(new THREE.CylinderGeometry(radius * 0.62, radius * 0.62, width * 0.5, 40), dark, [0, 0, 0], flat));
     for (let i = 0; i < spokes; i += 1) {
@@ -52,7 +54,7 @@ function wheel(radius: number, width: number, spokes = 0) {
       group.add(mesh(new THREE.CylinderGeometry(radius * 0.06, radius * 0.06, width * 0.72, 12), dark, [Math.cos(angle) * radius * 0.45, Math.sin(angle) * radius * 0.45, 0], flat));
     }
   }
-  return group;
+  return fuse(group);
 }
 
 /** Four wheels set just proud of the body. */
@@ -497,7 +499,11 @@ function buildCar(detail: number): Vehicle {
 const builders: Record<VehicleKind, (detail: number) => Vehicle> = { tuk: buildTuk, bus: buildBus, van: buildVan, car: buildCar };
 
 /** `detail` scales the painted pictures; phones get by with less. */
-export const buildVehicle = (kind: VehicleKind, detail = window.innerWidth < 700 ? 0.6 : 1) => builders[kind](detail);
+export const buildVehicle = (kind: VehicleKind, detail = lite() ? 0.6 : 1) => {
+  const vehicle = builders[kind](detail);
+  fuse(vehicle.group, vehicle.wheels);
+  return vehicle;
+};
 
 /** Where a tent print meets the tuk-tuk, and which way it faces. */
 export const tentRear = { position: new THREE.Vector3(-1.3, 1.3, 0), turn: -Math.PI / 2 };

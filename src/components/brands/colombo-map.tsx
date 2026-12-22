@@ -23,7 +23,7 @@ export function ColomboMap({ children, className = "block w-full" }: { children?
 
 export function AreaLabel({ x, y, children }: { x: number; y: number; children: string }) {
   return (
-    <text x={x} y={y} fontSize="13" fontWeight="600" fill="var(--color-ink)" stroke="#e3ebe6" strokeWidth="4" paintOrder="stroke" strokeLinejoin="round">
+    <text x={x} y={y} className="text-[13px] max-sm:text-[21px]" fontWeight="600" fill="var(--color-ink)" stroke="#e3ebe6" strokeWidth="4" paintOrder="stroke" strokeLinejoin="round">
       {children}
     </text>
   );

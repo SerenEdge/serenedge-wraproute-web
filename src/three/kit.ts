@@ -1,5 +1,6 @@
 import * as THREE from "three";
-import { toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
+import { mergeGeometries, toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
+import { lite } from "./quality";
 
 export const palette = {
   lagoon: "#0e3b36",
@@ -35,14 +36,15 @@ export function roundedRect(width: number, height: number, radius: number) {
 
 /** A shape given thickness, centred on z, with soft edges that keep the outline size. */
 export function slab(shape: THREE.Shape, depth: number, bevel = 0.02, curveSegments = 20) {
+  const simple = lite();
   const geometry = new THREE.ExtrudeGeometry(shape, {
     depth: Math.max(0.0001, depth - bevel * 2),
     bevelEnabled: bevel > 0,
     bevelThickness: bevel,
     bevelSize: bevel,
     bevelOffset: -bevel,
-    bevelSegments: 5,
-    curveSegments,
+    bevelSegments: simple ? 2 : 5,
+    curveSegments: simple ? Math.ceil(curveSegments / 3) : curveSegments,
   });
   geometry.translate(0, 0, -(depth - bevel * 2) / 2);
   return toCreasedNormals(geometry, 0.7);
@@ -66,6 +68,43 @@ export function rod(from: [number, number, number], to: [number, number, number]
   return object;
 }
 
+/** Joins the still parts of an object that share a finish, so it takes a few draw calls instead of a hundred. */
+export function fuse(group: THREE.Group, keep: THREE.Object3D[] = []) {
+  group.updateMatrixWorld(true);
+  const sets = new Map<string, { sample: THREE.Mesh; material: THREE.Material; parts: THREE.BufferGeometry[] }>();
+  const spent: THREE.Mesh[] = [];
+  const visit = (object: THREE.Object3D) => {
+    if (keep.includes(object)) return;
+    object.children.forEach(visit);
+    if (!(object instanceof THREE.Mesh) || Array.isArray(object.material)) return;
+    const material = object.material as THREE.MeshPhysicalMaterial;
+    const { color, roughness, metalness, clearcoat, side, transparent, opacity } = material;
+    const key = [material.map ? material.uuid : "", color.getHex(), roughness, metalness, clearcoat, side, transparent, opacity, object.castShadow, object.receiveShadow].join();
+    const source = object.geometry as THREE.BufferGeometry;
+    const geometry = source.index ? source.toNonIndexed() : source.clone();
+    for (const name of Object.keys(geometry.attributes)) if (!["position", "normal", ...(material.map ? ["uv"] : [])].includes(name)) geometry.deleteAttribute(name);
+    geometry.clearGroups();
+    geometry.applyMatrix4(object.matrixWorld);
+    const set = sets.get(key) ?? { sample: object, material, parts: [] as THREE.BufferGeometry[] };
+    set.parts.push(geometry);
+    sets.set(key, set);
+    spent.push(object);
+  };
+  group.children.forEach(visit);
+  for (const { sample, material, parts } of sets.values()) {
+    const joined = new THREE.Mesh(mergeGeometries(parts), material);
+    joined.castShadow = sample.castShadow;
+    joined.receiveShadow = sample.receiveShadow;
+    group.add(joined);
+    parts.forEach((part) => part.dispose());
+  }
+  for (const object of spent) {
+    object.geometry.dispose();
+    object.removeFromParent();
+  }
+  return group;
+}
+
 export type Wrap = { fill: string; text: string };
 export type Artwork = Wrap & { brand: string; line: string };
 
@@ -79,8 +118,8 @@ export function loadPrintFont() {
 /** The printed vinyl. `textY` moves the words clear of wheel arches. */
 export function artwork(aspect: number, art: Artwork, textY = 0.5) {
   const canvas = document.createElement("canvas");
-  canvas.height = 1024;
-  canvas.width = Math.round(1024 * aspect);
+  canvas.height = lite() ? 512 : 1024;
+  canvas.width = Math.round(canvas.height * aspect);
   const { width: w, height: h } = canvas;
   const ink = canvas.getContext("2d")!;
   ink.fillStyle = art.fill;

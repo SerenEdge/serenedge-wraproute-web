@@ -63,7 +63,7 @@ export function PhotoScreen({ capture, onDone }: PhotoScreenProps) {
           </div>
         )}
       </div>
-      <span data-spot="safe" className="rounded-md text-[13px] text-secondary">Send it once you have stopped somewhere safe.</span>
+      <span data-spot="safe" className="rounded-md text-[13px] max-lg:text-sm text-secondary">Send it once you have stopped somewhere safe.</span>
     </AppScreen>
   );
 }

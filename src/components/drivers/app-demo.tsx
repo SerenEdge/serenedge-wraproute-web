@@ -61,9 +61,9 @@ const chapters: Chapter[] = [
     title: "See your month",
     angle: 0.5,
     points: [
-      { spot: "total", title: "Every counted hour adds up", body: "You are paid once a month for the hours on the road." },
+      { spot: "total", title: "Every tracked hour adds up", body: "You are paid once a month, only for hours with tracking on." },
       { spot: "weeks", title: "Compare your weeks", body: "Tap a bar to open that week." },
-      { spot: "rush", title: "Rush hours stand out", body: "They count at a higher rate, so the app keeps them separate." },
+      { spot: "rush", title: "Rush hours stand out", body: "They pay a higher rate, so the app keeps them separate." },
     ],
   },
 ];
@@ -162,8 +162,14 @@ export function AppDemo() {
   return (
     <section ref={track} id="app" data-section tabIndex={-1} aria-label="The app" className="on-dark relative bg-lagoon-deep text-on-dark pinned:h-[380svh]">
       <div ref={panel} className="flex flex-col overflow-clip pinned:sticky pinned:top-[var(--nav-height)] pinned:h-[calc(100svh-var(--nav-height))]">
-        <div className={`${container} flex w-full flex-1 flex-col gap-6 py-10 lg:grid lg:min-h-0 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-10 lg:py-0`}>
-          <div onPointerDown={() => (touched.current = true)} onFocus={() => (touched.current = true)} className="relative h-[480px] min-w-0 max-lg:order-1 max-lg:-mx-6 lg:-ml-6 lg:h-auto lg:min-h-[600px]">
+        <div className={`${container} flex w-full flex-1 flex-col gap-3 py-8 flat:grid flat:grid-cols-2 flat:grid-rows-[auto_auto_1fr] flat:gap-x-6 lg:grid lg:min-h-0 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-10 lg:py-0`}>
+          {/* A finger that only passes over on its way down the page ends in a cancel, so it does not stop the tour */}
+          <div
+            onPointerDown={(event) => (touched.current ||= event.pointerType === "mouse")}
+            onPointerUp={() => (touched.current = true)}
+            onFocus={() => (touched.current = true)}
+            className="relative h-[clamp(540px,calc(100svh-var(--nav-height)-16px),660px)] min-w-0 max-lg:order-3 max-lg:-mx-5 sm:max-lg:-mx-6 flat:order-0! flat:row-span-3 flat:mx-0! lg:-ml-6 lg:h-auto lg:min-h-[600px]"
+          >
             <PhoneStage label={`Driver app: ${chapter.title}. The vehicle beside it shows what you choose`} angle={chapter.angle} index={index} vehicle={companion} className="size-full lg:absolute lg:inset-0">
               {(shown, capture) => {
                 const next = shown < chapters.length - 1 ? () => show((shown + 1) * POINTS) : undefined;
@@ -182,30 +188,66 @@ export function AppDemo() {
           <div className="flex min-w-0 flex-col justify-center gap-8 lg:py-6">
             <div className="flex flex-col gap-3">
               <h2 className={heading}>Everything in one app</h2>
-              <p className={`${lede} text-on-dark-secondary`}>Find campaigns, book your fitting and see your progress. Use the phone, it works.</p>
+              <p className={`${lede} text-on-dark-secondary max-lg:text-base max-lg:leading-normal`}>Find campaigns, book your fitting and see your progress. Use the phone, it works.</p>
             </div>
             <div className="flex flex-col gap-2 max-lg:hidden">{list()}</div>
           </div>
-          <div className="order-2 flex flex-col gap-2 lg:hidden">{list()}</div>
+          <div className="max-lg:order-1 flat:order-0! lg:hidden">{tabs()}</div>
+          <div className="max-lg:order-2 flat:sticky flat:top-[calc(var(--nav-height)+16px)] flat:order-0! flat:self-start lg:hidden">{caption()}</div>
         </div>
 
-        <div className={`${container} w-full pb-6`}>
-          <ol className="grid grid-cols-5 gap-2 sm:gap-4">
-            {chapters.map((item, i) => (
-              <li key={item.tab}>
-                <button type="button" aria-current={i === index ? "step" : undefined} aria-label={item.title} onClick={() => show(i * POINTS)} className={`flex w-full flex-col gap-2 py-2 text-left text-[13px] font-medium transition-colors duration-150 sm:text-[15px] ${i === index ? "text-on-dark" : "text-on-dark-muted hover:text-on-dark"}`}>
-                  <span aria-hidden="true" className="h-0.5 w-full overflow-hidden rounded-full bg-on-dark/15">
-                    <span className="block h-full origin-left bg-coral transition-transform duration-300 ease-route" style={{ transform: `scaleX(${i < index ? 1 : i > index ? 0 : (point + 1) / POINTS})` }} />
-                  </span>
-                  {item.tab}
-                </button>
-              </li>
-            ))}
-          </ol>
-        </div>
+        <div className={`${container} w-full pb-6 max-lg:hidden`}>{tabs()}</div>
       </div>
     </section>
   );
+
+  function tabs() {
+    return (
+      <ol className="grid grid-cols-5 gap-2 sm:gap-4">
+        {chapters.map((item, i) => (
+          <li key={item.tab}>
+            <button type="button" aria-current={i === index ? "step" : undefined} aria-label={item.title} onClick={() => show(i * POINTS)} className={`flex w-full flex-col gap-2 py-2 text-left text-[13px] font-medium transition-colors duration-150 max-lg:min-h-11 sm:text-[15px] ${i === index ? "text-on-dark" : "text-on-dark-muted hover:text-on-dark"}`}>
+              <span aria-hidden="true" className="h-0.5 w-full overflow-hidden rounded-full bg-on-dark/15">
+                <span className="block h-full origin-left bg-coral transition-transform duration-300 ease-route" style={{ transform: `scaleX(${i < index ? 1 : i > index ? 0 : (point + 1) / POINTS})` }} />
+              </span>
+              {item.tab}
+            </button>
+          </li>
+        ))}
+      </ol>
+    );
+  }
+
+  /** One point at a time, right above the phone it describes. Every point holds its place, so the phone never moves. */
+  function caption() {
+    return (
+      <div className="flex items-start justify-between gap-4">
+        <div className="grid flex-1">
+          {chapters.flatMap((item, i) =>
+            item.points.map((entry, k) => {
+              const lit = i === index && k === point;
+              return (
+                <div key={`${item.tab}-${entry.spot}`} aria-hidden={!lit} className={`col-start-1 row-start-1 flex flex-col gap-0.5 transition-opacity duration-200 ease-route ${lit ? "" : "opacity-0"}`}>
+                  <h3 className="text-sm text-on-dark-muted">{item.title}</h3>
+                  <p className="text-[17px] font-semibold text-coral">{entry.title}</p>
+                  <p className="leading-normal text-on-dark-secondary">{entry.body}</p>
+                </div>
+              );
+            }),
+          )}
+        </div>
+        <div className="flex gap-2">
+          {[["Previous point", -1, "M12 4 6 10 12 16"], ["Next point", 1, "M8 4 14 10 8 16"]].map(([label, by, path]) => (
+            <button key={label} type="button" aria-label={String(label)} disabled={step + Number(by) < 0 || step + Number(by) > LAST} onClick={() => show(step + Number(by))} className="flex size-11 items-center justify-center rounded-[10px] border border-on-dark/30 transition-colors duration-150 hover:border-on-dark/60 disabled:opacity-40">
+              <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                <path d={String(path)} />
+              </svg>
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   function list() {
     return (

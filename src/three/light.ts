@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { lite } from "./quality";
 import type { Lights } from "./refine";
 
 /** What the paint reflects: a pale sky, a darker ground and three long softboxes. */
@@ -51,13 +52,16 @@ export function sun(scene: THREE.Scene, reach: number, intensity = 2.4): Lights 
     scene.add(item, item.target);
     return item;
   };
-  const key = light("#ffe6d2", intensity, 2048);
+  const simple = lite();
+  const key = light("#ffe6d2", intensity, simple ? 1024 : 2048);
   key.position.set(reach * 0.9, reach * 1.7, reach * 1.2);
   key.shadow.radius = 4;
   const sky = light("#e4f0f4", intensity * 0.62, 1024);
   sky.position.set(-reach * 0.9, reach * 1.6, reach * 0.5);
   sky.shadow.radius = 8;
   sky.shadow.intensity = 0.3;
+  // The second shadow is faint, and drawing it costs as much as the picture itself
+  sky.castShadow = !simple;
   const lights = { key, sky, reach };
   scene.userData.lights = lights;
   return lights;

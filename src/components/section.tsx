@@ -31,7 +31,7 @@ export function Section({ id, tone = "mist", label, className = "", containerCla
   return (
     <section id={id} data-section tabIndex={-1} aria-label={label} className={`relative flex min-h-[calc(100svh-var(--nav-height))] flex-col overflow-clip ${tones[tone]} ${className}`}>
       {backdrop}
-      <div className={`${container} relative flex w-full flex-1 flex-col py-10 lg:py-12 ${containerClassName}`}>{children}</div>
+      <div className={`${container} relative flex w-full flex-1 flex-col py-8 md:py-10 lg:py-12 ${containerClassName}`}>{children}</div>
     </section>
   );
 }

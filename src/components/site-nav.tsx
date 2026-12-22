@@ -49,19 +49,25 @@ export function SiteNav({ audience, links, cta }: SiteNavProps) {
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => event.key === "Escape" && setOpen(false);
+    // A tap outside the menu puts it away
+    const onDown = (event: PointerEvent) => !(event.target as Element).closest("nav") && setOpen(false);
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onDown);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onDown);
+    };
   }, [open]);
 
   const switcher = (
-    <div role="group" aria-label="Who is this for" className={`${segmentGroup} w-fit`}>
+    <div role="group" aria-label="Who is this for" className={`${segmentGroup} w-fit max-md:w-full`}>
       {audiences.map((item) => (
         <Link
           key={item.key}
           href={item.href}
           onClick={() => setOpen(false)}
           aria-current={item.key === audience ? "page" : undefined}
-          className={`${segment(item.key === audience)} px-3 py-1.5 text-sm`}
+          className={`${segment(item.key === audience)} px-3 py-1.5 text-sm inline-flex items-center max-lg:min-h-11 pointer-coarse:min-h-11 max-md:flex-1 max-md:justify-center max-md:text-base`}
         >
           {item.label}
         </Link>
@@ -85,7 +91,7 @@ export function SiteNav({ audience, links, cta }: SiteNavProps) {
     ));
 
   const action = (
-    <a href="#contact" onClick={() => setOpen(false)} className={`${buttonBase} ${buttonVariants.coral} h-10 px-4 text-[15px]`}>
+    <a href="#contact" onClick={() => setOpen(false)} className={`${buttonBase} ${buttonVariants.coral} h-10 px-4 text-[15px] pointer-coarse:h-11 max-lg:h-12! max-lg:text-base`}>
       {cta}
     </a>
   );
@@ -93,13 +99,13 @@ export function SiteNav({ audience, links, cta }: SiteNavProps) {
   return (
     <nav aria-label="Main" className="sticky top-0 z-50 border-b border-line bg-mist text-ink">
       <div className={`${container} flex h-[calc(var(--nav-height)-1px)] items-center gap-6`}>
-        <Link href="/" className="flex items-center gap-2">
+        <Link href="/" className="flex min-h-11 items-center gap-2">
           <LogoMark size={28} />
           <span className="font-display text-xl font-semibold tracking-[-0.01em]">WrapRoute</span>
         </Link>
         <div className="hidden md:block">{switcher}</div>
         <div className="ml-auto hidden items-center gap-1 lg:flex">
-          {items("px-3 py-2 text-[15px]")}
+          {items("inline-flex items-center px-3 py-2 text-[15px] pointer-coarse:min-h-11")}
           <span className="ml-2">{action}</span>
         </div>
         <button
@@ -108,7 +114,7 @@ export function SiteNav({ audience, links, cta }: SiteNavProps) {
           aria-controls="mobile-menu"
           aria-label={open ? "Close menu" : "Open menu"}
           onClick={() => setOpen((value) => !value)}
-          className="ml-auto flex size-10 items-center justify-center rounded-[10px] border border-line lg:hidden"
+          className="ml-auto flex size-11 items-center justify-center rounded-[10px] border border-line lg:hidden"
         >
           <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
             {open ? <path d="M6 6 18 18M18 6 6 18" /> : <path d="M4 8h16M4 16h16" />}
@@ -116,9 +122,9 @@ export function SiteNav({ audience, links, cta }: SiteNavProps) {
         </button>
       </div>
       {open && (
-        <div id="mobile-menu" className="absolute inset-x-0 top-full flex max-h-[calc(100svh-var(--nav-height))] flex-col gap-4 overflow-y-auto border-b border-line bg-mist px-6 py-4 shadow-lg lg:hidden" data-lenis-prevent>
+        <div id="mobile-menu" className="absolute inset-x-0 top-full flex max-h-[calc(100svh-var(--nav-height))] flex-col gap-4 overflow-y-auto border-b border-line bg-mist px-5 py-4 shadow-lg sm:px-6 lg:hidden" data-lenis-prevent>
           <div className="md:hidden">{switcher}</div>
-          <div className="flex flex-col gap-1">{items("px-3 py-2.5 text-base")}</div>
+          <div className="flex flex-col gap-1">{items("flex min-h-11 items-center px-3 text-base")}</div>
           {action}
         </div>
       )}

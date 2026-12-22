@@ -32,9 +32,9 @@ export function MonthScreen({ onDone }: { onDone?: () => void }) {
       }
     >
       <div data-spot="total" className="flex flex-col rounded-xl bg-lagoon px-4 py-3 text-on-dark">
-        <span className="text-[13px] text-on-dark-secondary">Hours counted</span>
+        <span className="text-[13px] max-lg:text-sm text-on-dark-secondary">Hours tracked</span>
         <span className="font-display text-[44px] font-medium leading-tight">{total} h</span>
-        <span className="text-[13px] text-on-dark-secondary">Paid at the end of the month</span>
+        <span className="text-[13px] max-lg:text-sm text-on-dark-secondary">Paid at the end of the month</span>
       </div>
       <div data-spot="weeks" role="group" aria-label="Weeks. Choose one" className="flex flex-1 items-stretch gap-2">
         {weeks.map((item, i) => (
@@ -43,12 +43,12 @@ export function MonthScreen({ onDone }: { onDone?: () => void }) {
               <span className="bg-coral" style={{ flexGrow: item.rush }} />
               <span className="bg-lagoon" style={{ flexGrow: item.counted - item.rush }} />
             </span>
-            <span className="text-[11px] text-secondary">{item.name}</span>
+            <span className="whitespace-nowrap text-[11px] max-lg:text-sm max-lg:tracking-tight text-secondary">{item.name}</span>
           </button>
         ))}
       </div>
       <dl data-spot="rush" aria-live="polite" className="flex flex-col text-sm">
-        {[["Counted", week.counted, "bg-lagoon"], ["At rush hour", week.rush, "bg-coral"]].map(([label, hours, dot]) => (
+        {[["Tracked", week.counted, "bg-lagoon"], ["At rush hour", week.rush, "bg-coral"]].map(([label, hours, dot]) => (
           <div key={label} className="flex items-center gap-2 border-t border-line py-2">
             <span aria-hidden="true" className={`size-2.5 rounded-sm ${dot}`} />
             <dt>{label}</dt>

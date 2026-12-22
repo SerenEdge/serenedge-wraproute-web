@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { finish, printFamily, type Artwork } from "./kit";
+import { lite } from "./quality";
 
 /**
  * One horizontal outline of a vehicle body: a rounded rectangle seen from above.
@@ -158,7 +159,7 @@ export class Skin {
         const k = density * scale;
         ink.setTransform(mirrored ? -k : k, 0, 0, -k, mirrored ? high * k : -low * k, top * k);
         const texture = new THREE.CanvasTexture(canvas);
-        texture.anisotropy = 16;
+        texture.anisotropy = lite() ? 4 : 16;
         return { ink, texture };
       };
       const color = layer(1);
@@ -226,7 +227,7 @@ type LoftOptions = {
 };
 
 /** Stacks rings into one smooth body and dresses it in a skin. */
-export function loft(rings: Ring[], skin: Skin, { under = 0, roof = rings.length, openFront = false, lining, steps = 11 }: LoftOptions = {}) {
+export function loft(rings: Ring[], skin: Skin, { under = 0, roof = rings.length, openFront = false, lining, steps = lite() ? 5 : 11 }: LoftOptions = {}) {
   const curve = (pick: (ring: Ring) => number) => monotone(rings.map(pick));
   const at = {
     fx: curve((r) => r.front[0]),
@@ -238,9 +239,10 @@ export function loft(rings: Ring[], skin: Skin, { under = 0, roof = rings.length
     rb: curve((r) => r.rb),
   };
   const rows = (rings.length - 1) * steps;
-  const CORNER = 14;
-  const SIDE = 24;
-  const END = 12;
+  const simple = lite();
+  const CORNER = simple ? 8 : 14;
+  const SIDE = simple ? 10 : 24;
+  const END = simple ? 6 : 12;
 
   // Column faces, going round from the middle of the back.
   const faces: Face[] = [

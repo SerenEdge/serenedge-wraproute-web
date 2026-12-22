@@ -16,9 +16,10 @@ export function AppScreen({ title, intro, footer, children }: { title: string; i
     <div className="flex h-full flex-col bg-foam pt-12 text-ink">
       <div className="flex flex-col gap-1 px-4 pb-1">
         <span className="font-display text-[22px] font-semibold leading-tight">{title}</span>
-        {intro && <span className="text-[13px] leading-[1.45] text-secondary">{intro}</span>}
+        {intro && <span className="text-[13px] max-lg:text-sm leading-[1.45] text-secondary">{intro}</span>}
       </div>
-      <div data-lenis-prevent className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 py-2 [scrollbar-width:none]">
+      {/* Lenis would hold the page still under this list, even when the list has nothing to scroll */}
+      <div data-lenis-prevent className="overscroll-auto! flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 py-2 [scrollbar-width:none]">
         {children}
       </div>
       <div className="px-4 pb-6 pt-2">

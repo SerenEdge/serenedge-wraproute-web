@@ -92,6 +92,9 @@ html {
 /* Desktop windows tall enough to hold a pinned section. */
 @custom-variant pinned (@media (min-width: 1024px) and (min-height: 680px));
 
+/* A phone on its side: too short to stack a scene and words. */
+@custom-variant flat (@media (max-width: 1023px) and (orientation: landscape) and (max-height: 500px));
+
 /* The part of a phone screen being explained. */
 [data-spot] {
   outline: 3px solid transparent;

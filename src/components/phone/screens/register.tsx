@@ -28,7 +28,7 @@ export function RegisterScreen({ vehicle, onVehicle, onDone }: RegisterScreenPro
       }
     >
       <fieldset data-spot="vehicle" className="flex flex-col gap-2">
-        <legend className="mb-2 text-[13px] font-semibold text-secondary">What do you drive?</legend>
+        <legend className="mb-2 text-[13px] max-lg:text-sm font-semibold text-secondary">What do you drive?</legend>
         {vehicleTypes.map((type) => (
           <Choice key={type} name={`${id}-vehicle`} value={type} checked={type === vehicle} onSelect={(value) => onVehicle(value as VehicleName)} className="px-3 py-3 text-[15px] font-semibold">
             {type}
@@ -36,10 +36,10 @@ export function RegisterScreen({ vehicle, onVehicle, onDone }: RegisterScreenPro
         ))}
       </fieldset>
       <fieldset data-spot="area" className="mt-2">
-        <legend className="mb-2 text-[13px] font-semibold text-secondary">Where do you usually drive?</legend>
+        <legend className="mb-2 text-[13px] max-lg:text-sm font-semibold text-secondary">Where do you usually drive?</legend>
         <div className="grid grid-cols-3 gap-2">
           {areas.map((name) => (
-            <Choice key={name} name={`${id}-area`} value={name} checked={name === area} onSelect={setArea} className="py-2.5 text-center text-[13px] font-semibold">
+            <Choice key={name} name={`${id}-area`} value={name} checked={name === area} onSelect={setArea} className="py-2.5 text-center text-[13px] max-lg:text-sm font-semibold">
               {name}
             </Choice>
           ))}

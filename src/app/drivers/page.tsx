@@ -10,7 +10,7 @@ import { SiteNav } from "@/components/site-nav";
 
 export const metadata: Metadata = {
   title: { absolute: "WrapRoute for drivers" },
-  description: "Earn extra from the roads you already drive.",
+  description: "Earn extra from the roads you already drive. You are paid for the hours tracking is on.",
 };
 
 const links = [
@@ -30,7 +30,7 @@ export default function DriversPage() {
         <EarningsDay />
         <AppDemo />
         <Faq />
-        <ContactSection defaultAudience="driver" intro="Register your vehicle, or ask us anything. Our team will call you back." />
+        <ContactSection defaultAudience="driver" title="Put your vehicle to work" intro="Register it here, or ask us anything. Our team will call you back." />
       </main>
       <SiteFooter />
     </>
