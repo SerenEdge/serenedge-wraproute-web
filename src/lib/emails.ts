@@ -1,5 +1,8 @@
 import { site } from "./site";
 
+/** Where contact form enquiries are delivered. Not shown to visitors. */
+const enquiryInbox = "dahamdissanayake05@gmail.com";
+
 /** The two emails a contact form submission sends. Tables and inline styles, because Outlook and Gmail need them. */
 
 type Enquiry = Record<string, string>;
@@ -121,7 +124,7 @@ export function teamEmail(data: Enquiry): Email {
 
   return {
     from: `WrapRoute website <${site.email}>`,
-    to: site.email,
+    to: enquiryInbox,
     replyTo: email || undefined,
     subject: driver ? `Driver: ${name}, ${data.vehicle}` : `Brand: ${name}, ${company}`,
     html: layout({
