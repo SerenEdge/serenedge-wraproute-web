@@ -3,6 +3,7 @@ import { Bricolage_Grotesque, Figtree, Noto_Sans_Sinhala, Noto_Sans_Tamil } from
 import "lenis/dist/lenis.css";
 import "./globals.css";
 import { SmoothScroll } from "@/components/motion/smooth-scroll";
+import { site } from "@/lib/site";
 
 // Headlines, numbers, labels and everything printed on a vehicle. One weight, by the brand kit.
 const bricolage = Bricolage_Grotesque({
@@ -32,6 +33,7 @@ const tamil = Noto_Sans_Tamil({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(site.url),
   title: { default: "WrapRoute", template: "%s | WrapRoute" },
   description:
     "Vehicle advertising on Sri Lanka's streets, with every route logged by GPS.",

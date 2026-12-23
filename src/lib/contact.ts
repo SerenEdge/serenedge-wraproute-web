@@ -2,6 +2,9 @@ import { vehicleTypes } from "./site";
 
 export const driverVehicleOptions = [...vehicleTypes, "A fleet of vehicles"];
 
+/** Hidden in the form. Only bots fill it in. */
+export const trapField = "leave-this-empty";
+
 export type ContactState = {
   status: "idle" | "sent" | "error";
   message?: string;
@@ -21,6 +24,7 @@ const fields: Record<"brand" | "driver", Field[]> = {
   driver: [
     { name: "driver-name", label: "Your name" },
     { name: "driver-phone", label: "Phone" },
+    { name: "driver-email", label: "Email", optional: true },
     { name: "vehicle", label: "Vehicle" },
     { name: "area", label: "Where you usually drive", optional: true },
     { name: "consent", label: "Permission to call" },
@@ -39,7 +43,7 @@ export function parseEnquiry(form: FormData) {
 
     if (!value && !optional) errors[name] = `${label} is required`;
     else if (value.length > max) errors[name] = `${label} is too long`;
-    else if (name === "email" && value && !/^\S+@\S+\.\S+$/.test(value)) errors[name] = "Enter a valid email address";
+    else if (name.endsWith("email") && value && !/^[^\s@,;:<>()"]+@[^\s@,;:<>()"]+\.[^\s@,;:<>()"]+$/.test(value)) errors[name] = "Enter a valid email address";
     else if (name.endsWith("phone") && value && value.replace(/\D/g, "").length < 9) errors[name] = "Enter a valid phone number";
     else if (name === "vehicle" && !driverVehicleOptions.includes(value)) errors[name] = "Choose a vehicle";
   }

@@ -11,7 +11,7 @@ import {
   type ReactNode,
 } from "react";
 import { sendEnquiry } from "@/app/actions";
-import { driverVehicleOptions, type ContactState } from "@/lib/contact";
+import { driverVehicleOptions, trapField, type ContactState } from "@/lib/contact";
 import { buttonBase, buttonVariants, title } from "./ui";
 
 export type Audience = "brand" | "driver";
@@ -84,6 +84,8 @@ export function ContactForm({ defaultAudience }: { defaultAudience: Audience }) 
 
   return (
     <form ref={form} action={formAction} onSubmit={onSubmit} noValidate className="flex min-w-0 flex-col justify-center gap-5 p-5 pb-8 md:p-10">
+      <input type="text" name={trapField} hidden tabIndex={-1} autoComplete="off" aria-hidden="true" />
+
       {ready && (
         <div className="flex items-center gap-3 text-base font-semibold text-clay">
           <span aria-live="polite">Step {step} of 2</span>
@@ -162,6 +164,9 @@ export function ContactForm({ defaultAudience }: { defaultAudience: Audience }) 
             <input type="text" autoComplete="address-level2" placeholder="Colombo, Kandy, Galle" className={input} {...invalid("area")} />
           </Field>
         </div>
+        <Field label="Email (optional)" error={errors["driver-email"]}>
+          <input type="email" inputMode="email" autoCapitalize="none" autoComplete="email" className={input} {...invalid("driver-email")} />
+        </Field>
         <div className="flex flex-col gap-1">
           <label className="flex min-h-11 items-center gap-3 font-semibold">
             <input type="checkbox" className="size-6 accent-deep-red" {...invalid("consent")} />
